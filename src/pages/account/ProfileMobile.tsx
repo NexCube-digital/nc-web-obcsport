@@ -31,12 +31,8 @@ function ProfileMobile() {
 		.map((part) => part.charAt(0).toUpperCase())
 		.join('')
 
-	const handleLogout = async () => {
-		try {
-			await logoutCustomer()
-		} catch {
-			// Local credentials are cleared even when the API is unavailable.
-		}
+	const handleLogout = () => {
+		logoutCustomer()
 		navigate('/login', { replace: true })
 	}
 

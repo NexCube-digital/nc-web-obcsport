@@ -84,15 +84,12 @@ export async function resetPasswordCustomer(token: string, newPassword: string) 
 	return unwrap<{ message: string }>(response.data)
 }
 
-export async function logoutCustomer() {
+export function logoutCustomer() {
 	const refreshToken = getStoredTokens()?.refreshToken
+	clearUser()
 
-	try {
-		if (refreshToken) {
-			await api.post('/auth/logout', { refreshToken })
-		}
-	} finally {
-		clearUser()
+	if (refreshToken) {
+		void api.post('/auth/logout', { refreshToken }).catch(() => undefined)
 	}
 }
 

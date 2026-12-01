@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import busyIllustration from "../../assets/errors/Busy.svg";
 import emptyIllustration from "../../assets/errors/Empty.svg";
 import mailIllustration from "../../assets/errors/Mail.svg";
 import maintenanceIllustration from "../../assets/errors/Maintenance.svg";
 import missingIllustration from "../../assets/errors/Missing.svg";
 import noInternetIllustration from "../../assets/errors/NoInternet.svg";
-import notFoundIllustration from "../../assets/errors/Not Found.svg";
+import notFoundIllustration from "../../assets/errors/NotFound.svg";
 import permissionIllustration from "../../assets/errors/Permission.svg";
 import restrictIllustration from "../../assets/errors/Restrict.svg";
 import systemErrorIllustration from "../../assets/errors/SystemError.svg";
@@ -85,94 +86,71 @@ export function StatePage({
  * --------------------------------------------------------------- */
 type PageProps = Pick<StatePageProps, "onAction" | "illustration">;
 
+type StateKey =
+  | "noMessage"
+  | "noInternet"
+  | "failedToLoad"
+  | "underMaintenance"
+  | "userRestriction"
+  | "notFound"
+  | "tooManyRequests"
+  | "noSearchResults"
+  | "empty";
+
+function LocalizedStatePage({
+  state,
+  fallbackIllustration,
+  onAction,
+  illustration,
+}: PageProps & { state: StateKey; fallbackIllustration: ReactNode }) {
+  const { t } = useTranslation();
+  const translationKey = `errorState.${state}`;
+
+  return (
+    <StatePage
+      onAction={onAction}
+      illustration={illustration ?? fallbackIllustration}
+      title={t(`${translationKey}.title`)}
+      description={t(`${translationKey}.description`)}
+      buttonLabel={t(`${translationKey}.buttonLabel`)}
+    />
+  );
+}
+
 export const NoMessagePage = (p: PageProps) => (
-  <StatePage
-    {...p}
-    illustration={p.illustration ?? <StateIllustration src={mailIllustration} />}
-    title="No Messages Yet!"
-    description="Looks like there’s nothing here yet. Why not start a conversation or check back later for new messages?"
-    buttonLabel="Send a Message"
-  />
+  <LocalizedStatePage {...p} state="noMessage" fallbackIllustration={<StateIllustration src={mailIllustration} />} />
 );
 
 export const NoInternetPage = (p: PageProps) => (
-  <StatePage
-    {...p}
-    illustration={p.illustration ?? <StateIllustration src={noInternetIllustration} />}
-    title="Oops! You're Offline"
-    description="It looks like you’re not connected to the internet. Check your Wi-Fi or mobile data and try again once you’re back online."
-    buttonLabel="Retry Connection"
-  />
+  <LocalizedStatePage {...p} state="noInternet" fallbackIllustration={<StateIllustration src={noInternetIllustration} />} />
 );
 
 export const FailedToLoadPage = (p: PageProps) => (
-  <StatePage
-    {...p}
-    illustration={p.illustration ?? <StateIllustration src={systemErrorIllustration} />}
-    title="Something Went Wrong"
-    description="There was a system error while loading the page. Please try again later or contact support if the issue persists."
-    buttonLabel="Try Again"
-  />
+  <LocalizedStatePage {...p} state="failedToLoad" fallbackIllustration={<StateIllustration src={systemErrorIllustration} />} />
 );
 
 export const UnderMaintenancePage = (p: PageProps) => (
-  <StatePage
-    {...p}
-    illustration={p.illustration ?? <StateIllustration src={maintenanceIllustration} />}
-    title="We’ll Be Right Back!"
-    description="We're making some updates to keep things running smoothly. Check back soon!"
-    buttonLabel="Refresh"
-  />
+  <LocalizedStatePage {...p} state="underMaintenance" fallbackIllustration={<StateIllustration src={maintenanceIllustration} />} />
 );
 
 export const UserRestrictionPage = (p: PageProps) => (
-  <StatePage
-    {...p}
-    illustration={p.illustration ?? <RestrictionIllustration />}
-    title="Oops! You Can’t Access This"
-    description="Looks like you don’t have permission to view this. Double-check your access or reach out for help."
-    buttonLabel="Go Back"
-  />
+  <LocalizedStatePage {...p} state="userRestriction" fallbackIllustration={<RestrictionIllustration />} />
 );
 
 export const PageNotFoundPage = (p: PageProps) => (
-  <StatePage
-    {...p}
-    illustration={p.illustration ?? <StateIllustration src={notFoundIllustration} />}
-    title="Oops! This Page Is Missing"
-    description="Looks like this page doesn’t exist or got moved. Try checking the URL or head back home."
-    buttonLabel="Go Back"
-  />
+  <LocalizedStatePage {...p} state="notFound" fallbackIllustration={<StateIllustration src={notFoundIllustration} />} />
 );
 
 export const TooManyRequestPage = (p: PageProps) => (
-  <StatePage
-    {...p}
-    illustration={p.illustration ?? <StateIllustration src={busyIllustration} />}
-    title="Hang Tight! We're A Bit Busy"
-    description="Looks like our servers are handling a lot right now. Give it a moment and try again."
-    buttonLabel="Try Again"
-  />
+  <LocalizedStatePage {...p} state="tooManyRequests" fallbackIllustration={<StateIllustration src={busyIllustration} />} />
 );
 
 export const NoSearchResultPage = (p: PageProps) => (
-  <StatePage
-    {...p}
-    illustration={p.illustration ?? <StateIllustration src={missingIllustration} />}
-    title="Hmm… Nothing Here!"
-    description="We couldn’t find any matches. Try a different keyword or check your spelling."
-    buttonLabel="Search Again"
-  />
+  <LocalizedStatePage {...p} state="noSearchResults" fallbackIllustration={<StateIllustration src={missingIllustration} />} />
 );
 
 export const EmptyStatePage = (p: PageProps) => (
-  <StatePage
-    {...p}
-    illustration={p.illustration ?? <StateIllustration src={emptyIllustration} />}
-    title="Nothing Here Yet!"
-    description="Looks like there’s no content here right now. Check back later or try something else."
-    buttonLabel="Refresh"
-  />
+  <LocalizedStatePage {...p} state="empty" fallbackIllustration={<StateIllustration src={emptyIllustration} />} />
 );
 
 /* ---------------------------------------------------------------

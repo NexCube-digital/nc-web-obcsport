@@ -1,4 +1,51 @@
 {
+  "errorState": {
+    "noMessage": {
+      "title": "No Messages Yet",
+      "description": "There are no messages here yet. Start a conversation or check back later.",
+      "buttonLabel": "Send a Message"
+    },
+    "noInternet": {
+      "title": "You Are Offline",
+      "description": "Check your Wi-Fi or mobile data connection, then try again.",
+      "buttonLabel": "Try Again"
+    },
+    "failedToLoad": {
+      "title": "Something Went Wrong",
+      "description": "The page could not be loaded. Please try again or contact support if the problem continues.",
+      "buttonLabel": "Try Again"
+    },
+    "underMaintenance": {
+      "title": "We Will Be Right Back",
+      "description": "We are performing maintenance. Please check back soon.",
+      "buttonLabel": "Refresh"
+    },
+    "userRestriction": {
+      "title": "Access Denied",
+      "description": "Your account does not have permission to view this page. Contact an administrator if you need access.",
+      "buttonLabel": "Go Back"
+    },
+    "notFound": {
+      "title": "Page Not Found",
+      "description": "The page you are looking for is unavailable or may have moved.",
+      "buttonLabel": "Back to Home"
+    },
+    "tooManyRequests": {
+      "title": "Too Many Requests",
+      "description": "Our servers are handling a high volume of requests. Wait a moment, then try again.",
+      "buttonLabel": "Try Again"
+    },
+    "noSearchResults": {
+      "title": "No Results Found",
+      "description": "We could not find a match. Try a different search term.",
+      "buttonLabel": "Search Again"
+    },
+    "empty": {
+      "title": "Nothing Here Yet",
+      "description": "There is no data to display right now. Please check back later.",
+      "buttonLabel": "Refresh"
+    }
+  },
   "common": {
     "loading": "Loading page...",
     "home": "Home",
@@ -300,6 +347,7 @@
     "courtCapacity": "Capacity",
     "courtPeople": "people",
     "courtSlot": "Booking slot",
+      "courtSportType": "Choose a sport",
     "courtAmenities": "Available facilities",
     "courtNoAmenities": "Facility information is not available yet.",
     "courtBookNow": "Book this court",

@@ -171,13 +171,9 @@ function Navbar({
     setIsLangOpen(false)
   }
 
-  const handleLogout = async () => {
+  const handleLogout = () => {
     setIsUserOpen(false)
-    try {
-      await logoutCustomer()
-    } catch {
-      // Local credentials are cleared even when the API is unavailable.
-    }
+    logoutCustomer()
     navigate('/login', { replace: true })
   }
 

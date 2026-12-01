@@ -2,15 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { X, ZoomIn, ZoomOut } from 'lucide-react'
-import studentPromo from '../../assets/promo/Famplet_Futsal_&_Basket.png'
-import membershipPromo from '../../assets/promo/Famplet_Membership.png'
-import pickleballPromo from '../../assets/promo/Famplet_Pickleball.png'
-
-const PROMO_IMAGES = [studentPromo, membershipPromo, pickleballPromo]
+import { getPublicSportPromos, type PublicPromo } from '../../services/publicPromoService'
+import { getImageUrl } from '../../utils/imageUrl'
 
 function Promo() {
 	const { t } = useTranslation()
-	const promos = t('landing.promos', { returnObjects: true }) as Array<{ title: string; description: string }>
+	const [promos, setPromos] = useState<PublicPromo[]>([])
+	const [isLoading, setIsLoading] = useState(true)
 	const [previewImage, setPreviewImage] = useState<{ src: string; alt: string } | null>(null)
 	const [isImageZoomed, setIsImageZoomed] = useState(false)
 
@@ -20,6 +18,21 @@ function Promo() {
 	const closePreview = useCallback(() => {
 		setPreviewImage(null)
 		setIsImageZoomed(false)
+	}, [])
+
+	useEffect(() => {
+		let active = true
+		getPublicSportPromos()
+			.then((results) => {
+				if (active) setPromos(results)
+			})
+			.catch(() => {
+				if (active) setPromos([])
+			})
+			.finally(() => {
+				if (active) setIsLoading(false)
+			})
+		return () => { active = false }
 	}, [])
 
 	// Klik area kosong (bukan gambar/tombol) menutup modal
@@ -70,51 +83,70 @@ function Promo() {
 		}
 	}, [previewImage, closePreview])
 
+	if (!isLoading && promos.length === 0) return null
+
 	return (
 		<section className="mx-auto max-w-[1384px] px-4 pt-10 sm:px-6 sm:pt-12">
 			<h2 className="font-['Montserrat',sans-serif] text-base font-bold text-[#265021] min-[360px]:text-lg sm:text-xl">
 				{t('landing.promoTitle')}
 			</h2>
 
+			{isLoading ? (
+				<div className="mt-4 flex gap-4 overflow-hidden" aria-hidden="true">
+					{[0, 1, 2].map((item) => (
+						<div key={item} className="h-[174px] w-[min(360px,88vw)] shrink-0 animate-pulse rounded-lg bg-[#E8EDE3] sm:h-[184px]" />
+					))}
+				</div>
+			) : (
 			<div className="-mx-4 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-4 pt-1 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:-mx-6 sm:px-6 min-[1200px]:mx-0 min-[1200px]:grid min-[1200px]:grid-cols-3 min-[1200px]:gap-5 min-[1200px]:overflow-visible min-[1200px]:px-0 min-[1200px]:pb-0">
-				{promos.map((promo, index) => (
+				{promos.map((promo) => {
+					const imageUrl = getImageUrl(promo.bannerUrl)
+					return (
 					<article
-						key={PROMO_IMAGES[index]}
+						key={promo.id}
 						className="flex w-[min(360px,88vw)] min-w-[300px] shrink-0 snap-start items-center gap-4 rounded-lg border border-[#E5E5E5] bg-white p-3 shadow-[0_2px_8px_rgba(0,0,0,0.04)] sm:gap-5 sm:p-4 min-[1200px]:w-auto min-[1200px]:min-w-0 min-[1200px]:p-4"
 					>
 						<div className="h-[150px] w-[112px] shrink-0 overflow-hidden rounded-md bg-[#F2F4EF] sm:h-[168px] sm:w-[126px] min-[1200px]:h-[160px] min-[1200px]:w-[120px]">
-							<button
-								type="button"
-								onClick={() => {
-									setIsImageZoomed(false)
-									setPreviewImage({ src: PROMO_IMAGES[index], alt: promo.title })
-								}}
-								aria-label={t('landing.zoomImage', { title: promo.title })}
-								className="h-full w-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#404F14]"
-							>
-								<img
-									src={PROMO_IMAGES[index]}
-									alt=""
-									className="h-full w-full object-contain"
-									loading="lazy"
-									decoding="async"
-								/>
-							</button>
+							{imageUrl ? (
+								<button
+									type="button"
+									onClick={() => {
+										setIsImageZoomed(false)
+										setPreviewImage({ src: imageUrl, alt: promo.name })
+									}}
+									aria-label={t('landing.zoomImage', { title: promo.name })}
+									className="h-full w-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#404F14]"
+								>
+									<img
+										src={imageUrl}
+										alt=""
+										className="h-full w-full object-contain"
+										loading="lazy"
+										decoding="async"
+									/>
+								</button>
+							) : (
+								<div className="grid h-full place-items-center text-xs text-[#687269]">
+									{t('landing.promoImageUnavailable', { defaultValue: 'Gambar tidak tersedia' })}
+								</div>
+							)}
 						</div>
 						<div className="min-w-0 flex-1">
 							<span className="inline-block rounded bg-[#E6F0E0] px-2.5 py-1.5 text-[11px] font-bold leading-none text-[#404F14] font-heading">
 								{t('landing.promoBadge')}
 							</span>
 							<h3 className="mt-2 break-words font-['Montserrat',sans-serif] text-sm font-semibold leading-snug text-[#265021] sm:text-base">
-								{promo.title}
+								{promo.name}
 							</h3>
 							<p className="mt-1 break-words text-sm text-[#343133] font-heading">
-								{promo.description}
+								{promo.description || t('landing.promoBadge')}
 							</p>
 						</div>
 					</article>
-				))}
+					)
+				})}
 			</div>
+			)}
 
 			{previewImage &&
 				createPortal(

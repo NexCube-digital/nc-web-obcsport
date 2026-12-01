@@ -26,6 +26,8 @@ export default function DetailCourt() {
   const { t } = useTranslation();
   const { isLoggedIn } = useAuth();
   const [court, setCourt] = useState<PublicCourt | null>(null);
+  const [courtImage, setCourtImage] = useState(fallbackCourtImage);
+  const [selectedSportType, setSelectedSportType] = useState("");
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
     "loading",
   );
@@ -37,6 +39,12 @@ export default function DetailCourt() {
         if (!active) return;
         const found = resources.find((resource) => resource.slug === slug);
         setCourt(found ?? null);
+        setCourtImage(found ? getCourtImages(found)[0] ?? fallbackCourtImage : fallbackCourtImage);
+        setSelectedSportType(
+          found?.sportTypes.includes("sepakbola")
+            ? "sepakbola"
+            : found?.sportTypes[0] ?? "",
+        );
         setStatus("ready");
       })
       .catch(() => {
@@ -74,14 +82,13 @@ export default function DetailCourt() {
       </PageShell>
     );
 
-  const image = getCourtImages(court)[0] ?? fallbackCourtImage;
   const checkoutFacility: FacilityCard = {
     id: court.id,
     name: court.name,
     description: court.description || court.resourceType,
     badge: t("booking.available"),
     buttonLabel: t("booking.bookCourt"),
-    image,
+    image: courtImage,
     sportTypes: court.sportTypes,
     slotMinutes: court.slotMinutes,
     fromPrice: court.fromPrice,
@@ -89,13 +96,15 @@ export default function DetailCourt() {
     amenities: court.amenities,
     location: court.location,
   };
-  const checkoutSportType = court.sportTypes.includes("sepakbola")
-    ? "sepakbola"
-    : court.sportTypes[0] ?? "futsal";
+  const checkoutSportType = court.sportTypes.includes(selectedSportType)
+    ? selectedSportType
+    : court.sportTypes.includes("sepakbola")
+      ? "sepakbola"
+      : court.sportTypes[0] ?? "futsal";
 
   return (
     <PageShell>
-      <main className="mx-auto flex max-w-[1180px] flex-col px-4 pb-8 pt-5 sm:px-6 sm:pt-7 lg:h-[calc(100svh-100px)] lg:overflow-hidden lg:pb-5">
+      <main className="mx-auto flex min-h-0 max-w-[1240px] flex-col px-4 pb-6 pt-5 sm:px-6 sm:pt-7 lg:min-h-[calc(100svh-101px)] lg:pb-4 lg:pt-4">
         <button
           type="button"
           onClick={() => navigate(-1)}
@@ -104,14 +113,15 @@ export default function DetailCourt() {
           <ArrowLeft size={17} />
           {t("landing.courtBack")}
         </button>
-        <div className="mt-4 grid min-h-0 flex-1 gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-          <section>
+        <div className="mt-4 grid flex-1 gap-5 lg:mt-3 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start lg:gap-6 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+          <section className="min-w-0 lg:mt-8">
             <div className="overflow-hidden rounded-3xl bg-[#E8EDE3] shadow-[0_16px_40px_rgba(47,76,39,0.12)]">
-              <div className="aspect-[16/10] w-full">
-                {image ? (
+              <div className="aspect-video w-full">
+                {courtImage ? (
                   <img
-                    src={image}
+                    src={courtImage}
                     alt={court.name}
+                    onError={() => setCourtImage(fallbackCourtImage)}
                     className="h-full w-full object-cover"
                   />
                 ) : (
@@ -122,23 +132,23 @@ export default function DetailCourt() {
               </div>
             </div>
           </section>
-          <section className="lg:max-h-full lg:overflow-hidden">
+          <section className="min-w-0">
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#62751E]">
               {t("landing.courtDetailsEyebrow")}
             </p>
-            <h1 className="mt-1 font-heading text-2xl font-bold leading-tight text-[#263626] sm:text-3xl">
+            <h1 className="mt-1 font-heading text-2xl font-bold leading-tight text-[#263626] sm:text-3xl lg:text-2xl">
               {court.name}
             </h1>
-            <p className="mt-3 text-sm leading-6 text-[#687269]">
+            <p className="mt-3 text-sm leading-6 text-[#687269] lg:mt-2">
               {court.description || t("landing.courtNoDescription")}
             </p>
-            <div className="mt-4 flex items-center gap-2 text-sm text-[#52634A]">
+            <div className="mt-4 flex items-center gap-2 text-sm text-[#52634A] lg:mt-3">
               <MapPin size={17} className="text-[#617B28]" />
               {court.location
                 ? `${court.location.name}, ${court.location.city}`
                 : t("landing.courtLocationUnavailable")}
             </div>
-            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:mt-3">
               <Info
                 icon={<Users size={17} />}
                 label={t("landing.courtCapacity")}
@@ -163,12 +173,36 @@ export default function DetailCourt() {
                 )}
               />
             </div>
-            <div className="mt-4 rounded-2xl border border-[#DCE5D8] bg-[#F6F9F1] p-4">
+            {isLoggedIn && court.sportTypes.length > 0 && (
+              <fieldset className="mt-3 min-w-0">
+                <legend className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-[#687269]">
+                  {t("landing.courtSportType")}
+                </legend>
+                <div role="radiogroup" aria-label={t("landing.courtSportType")} className="flex flex-wrap gap-1.5">
+                  {court.sportTypes.map((sportType) => {
+                    const selected = checkoutSportType === sportType;
+                    return (
+                      <button
+                        key={sportType}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        onClick={() => setSelectedSportType(sportType)}
+                        className={`min-h-8 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#62751E] ${selected ? "border-[#62751E] bg-[#E8F2D8] text-[#263626]" : "border-[#DCE5D8] bg-white text-[#52634A] hover:border-[#9AAD3E] hover:bg-[#F6F9F1]"}`}
+                      >
+                        {t(`home.sports.${sportType}`, { defaultValue: sportType })}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            )}
+            <div className="mt-4 rounded-2xl border border-[#DCE5D8] bg-[#F6F9F1] p-3 lg:mt-3">
               <h2 className="font-heading text-base font-bold text-[#263626]">
                 {t("landing.courtAmenities")}
               </h2>
               {court.amenities.length ? (
-                <div className="mt-3 grid grid-cols-2 gap-2">
+                <div className="mt-2 grid grid-cols-2 gap-1.5">
                   {court.amenities.map((amenity) => (
                     <span
                       key={amenity}
@@ -192,7 +226,7 @@ export default function DetailCourt() {
                 sportType: checkoutSportType,
                 facility: checkoutFacility,
               } : undefined}
-              className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-xl bg-[#CDF178] font-heading text-sm font-bold text-[#34410D] transition-colors hover:bg-[#B5DC52]"
+              className="mt-4 inline-flex h-10 w-full items-center justify-center rounded-xl bg-[#CDF178] font-heading text-sm font-bold text-[#34410D] transition-colors hover:bg-[#B5DC52] lg:mt-3"
             >
               {t("landing.courtBookNow")}
             </Link>
@@ -206,28 +240,6 @@ export default function DetailCourt() {
 function PageShell({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <style>{`
-		@media (min-width: 1024px) {
-			main.mx-auto.flex { max-width: 1240px !important; overflow: visible !important; }
-			main.mx-auto.flex > div { gap: 2rem; }
-			main.mx-auto.flex > div > section:last-child { overflow: visible !important; }
-		}
-
-		@media (min-width: 1024px) and (max-width: 1199px) {
-			main.mx-auto.flex { max-width: 940px !important; }
-			main.mx-auto.flex > div { grid-template-columns: minmax(0, 1fr) !important; gap: 1.5rem; }
-		}
-
-		@media (min-width: 1200px) and (max-width: 1300px) {
-			main.mx-auto.flex { max-width: 1160px !important; }
-			main.mx-auto.flex > div { gap: 1.5rem; }
-		}
-
-		@media (min-width: 1024px) and (max-height: 780px) {
-			main.mx-auto.flex { max-width: 1160px !important; padding-top: 0.75rem; padding-bottom: 0.75rem; }
-			main.mx-auto.flex > div { gap: 1.25rem; }
-		}
-	`}</style>
       <div className="min-h-screen bg-[#FDFCF7] font-body text-[#343133]">
         <LandingNavbar />
         {children}

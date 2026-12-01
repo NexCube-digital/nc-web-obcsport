@@ -1,4 +1,51 @@
 {
+  "errorState": {
+    "noMessage": {
+      "title": "Belum Ada Pesan",
+      "description": "Belum ada pesan di sini. Mulai percakapan atau periksa kembali nanti.",
+      "buttonLabel": "Kirim Pesan"
+    },
+    "noInternet": {
+      "title": "Koneksi Internet Terputus",
+      "description": "Periksa koneksi Wi-Fi atau data seluler Anda, lalu coba lagi.",
+      "buttonLabel": "Coba Lagi"
+    },
+    "failedToLoad": {
+      "title": "Terjadi Kesalahan",
+      "description": "Halaman gagal dimuat. Silakan coba lagi. Hubungi dukungan jika masalah terus terjadi.",
+      "buttonLabel": "Coba Lagi"
+    },
+    "underMaintenance": {
+      "title": "Kami Segera Kembali",
+      "description": "Kami sedang melakukan pemeliharaan. Silakan kunjungi kembali beberapa saat lagi.",
+      "buttonLabel": "Muat Ulang"
+    },
+    "userRestriction": {
+      "title": "Akses Tidak Diizinkan",
+      "description": "Akun Anda tidak memiliki izin untuk membuka halaman ini. Hubungi administrator jika Anda memerlukan akses.",
+      "buttonLabel": "Kembali"
+    },
+    "notFound": {
+      "title": "Halaman Tidak Ditemukan",
+      "description": "Halaman yang Anda cari tidak tersedia atau telah dipindahkan.",
+      "buttonLabel": "Kembali ke Beranda"
+    },
+    "tooManyRequests": {
+      "title": "Terlalu Banyak Permintaan",
+      "description": "Server sedang menangani banyak permintaan. Tunggu sebentar, lalu coba lagi.",
+      "buttonLabel": "Coba Lagi"
+    },
+    "noSearchResults": {
+      "title": "Hasil Tidak Ditemukan",
+      "description": "Tidak ada hasil yang cocok. Coba gunakan kata kunci lain.",
+      "buttonLabel": "Cari Lagi"
+    },
+    "empty": {
+      "title": "Belum Ada Data",
+      "description": "Belum ada data untuk ditampilkan. Silakan periksa kembali nanti.",
+      "buttonLabel": "Muat Ulang"
+    }
+  },
   "common": {
     "loading": "Memuat halaman...",
     "home": "Beranda",
@@ -300,6 +347,7 @@
     "courtCapacity": "Kapasitas",
     "courtPeople": "orang",
     "courtSlot": "Slot booking",
+      "courtSportType": "Pilih cabang olahraga",
     "courtAmenities": "Fasilitas yang tersedia",
     "courtNoAmenities": "Informasi fasilitas belum tersedia.",
     "courtBookNow": "Booking lapangan ini",
