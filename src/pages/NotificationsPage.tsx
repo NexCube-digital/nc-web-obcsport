@@ -27,7 +27,6 @@ function NotificationsPage() {
   } = useNotifications(1, 20)
 
   useEffect(() => {
-    console.log('NotificationsPage mounted, currentPage:', currentPage)
     loadNotifications(currentPage, 20)
   }, [currentPage, loadNotifications])
 

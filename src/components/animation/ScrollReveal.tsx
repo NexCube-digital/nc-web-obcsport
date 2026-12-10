@@ -11,6 +11,7 @@ function ScrollReveal({ children, className = '', delay = 0 }: ScrollRevealProps
 	const shouldSkipAnimation =
 		typeof window !== 'undefined' &&
 		(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
+			window.matchMedia?.('(max-width: 767px)').matches ||
 			!('IntersectionObserver' in window))
 	const [isVisible, setIsVisible] = useState(shouldSkipAnimation)
 

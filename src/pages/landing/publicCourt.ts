@@ -1,12 +1,20 @@
-import { getSportsFacilities, type SportsFacility } from '../../services/facilityService'
+import { getLocalSportsFacilities, getSportsFacilities, getSportsFacilitiesFromApi, normalizeSportsFacilities, type SportsFacility } from '../../services/facilityService'
 import { getImageUrl } from '../../utils/imageUrl'
 import fallbackCourtImage from '../../assets/no-image.webp'
 
 export type PublicCourt = SportsFacility
-export { fallbackCourtImage }
+export { fallbackCourtImage, normalizeSportsFacilities }
 
 export function getPublicCourts() {
 	return getSportsFacilities()
+}
+
+export function getPublicCourtsFromApi() {
+	return getSportsFacilitiesFromApi()
+}
+
+export function getLocalPublicCourts() {
+	return normalizeSportsFacilities(getLocalSportsFacilities())
 }
 
 export function getCourtImages(court: PublicCourt) {

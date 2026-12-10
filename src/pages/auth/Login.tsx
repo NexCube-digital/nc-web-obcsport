@@ -98,7 +98,8 @@ function LoginPage() {
     if (!clientId || !container) return
 
     let active = true
-    void loadGoogleIdentity()
+    const initializeGoogle = () => {
+      void loadGoogleIdentity()
       .then(() => {
         if (!active) return
         const googleIdentity = window.google?.accounts?.id
@@ -131,8 +132,23 @@ function LoginPage() {
         })
       })
       .catch(() => undefined)
+    }
 
-    return () => { active = false }
+    let idleId: number | undefined
+    if (isMobile && typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(initializeGoogle, { timeout: 2500 })
+    } else if (isMobile) {
+      idleId = window.setTimeout(initializeGoogle, 1200)
+    } else {
+      initializeGoogle()
+    }
+
+    return () => {
+      active = false
+      if (idleId === undefined) return
+      if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idleId)
+      else window.clearTimeout(idleId)
+    }
   }, [isMobile, navigate, rememberMe, location.state, t])
 
   const navigateAfterLogin = () => {

@@ -15,6 +15,7 @@ import {
   fallbackCourtImage,
   getCourtImages,
   getPublicCourts,
+  getLocalPublicCourts,
   formatCourtPrice,
   type PublicCourt,
 } from "./publicCourt";
@@ -25,16 +26,25 @@ export default function DetailCourt() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { isLoggedIn } = useAuth();
-  const [court, setCourt] = useState<PublicCourt | null>(null);
-  const [courtImage, setCourtImage] = useState(fallbackCourtImage);
-  const [selectedSportType, setSelectedSportType] = useState("");
+  const initialCourt = getLocalPublicCourts().find((resource) => resource.slug === slug) ?? null;
+  const [court, setCourt] = useState<PublicCourt | null>(() => initialCourt);
+  const [courtImage, setCourtImage] = useState(() =>
+    initialCourt ? getCourtImages(initialCourt)[0] ?? fallbackCourtImage : fallbackCourtImage,
+  );
+  const [selectedSportType, setSelectedSportType] = useState(() =>
+    initialCourt?.sportTypes.includes("sepakbola")
+      ? "sepakbola"
+      : initialCourt?.sportTypes[0] ?? "",
+  );
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
-    "loading",
+    initialCourt ? "ready" : "loading",
   );
 
   useEffect(() => {
+    if (window.matchMedia('(max-width: 767px)').matches) return;
     let active = true;
-    getPublicCourts()
+    const sync = () => {
+      getPublicCourts()
       .then((resources) => {
         if (!active) return;
         const found = resources.find((resource) => resource.slug === slug);
@@ -50,8 +60,17 @@ export default function DetailCourt() {
       .catch(() => {
         if (active) setStatus("error");
       });
+    }
+    const idleId = typeof window.requestIdleCallback === 'function'
+      ? window.requestIdleCallback(sync, { timeout: 1500 })
+      : window.setTimeout(sync, 500)
     return () => {
       active = false;
+      if (typeof window.requestIdleCallback === 'function' && typeof idleId === 'number') {
+        window.cancelIdleCallback(idleId)
+      } else {
+        window.clearTimeout(idleId)
+      }
     };
   }, [slug]);
 
@@ -121,6 +140,11 @@ export default function DetailCourt() {
                   <img
                     src={courtImage}
                     alt={court.name}
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
+                    width={800}
+                    height={450}
                     onError={() => setCourtImage(fallbackCourtImage)}
                     className="h-full w-full object-cover"
                   />

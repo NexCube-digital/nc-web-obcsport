@@ -1,4 +1,7 @@
 import { api } from './apiService'
+import { getLocalSportsFacilities } from './localFacilityService'
+
+export { getLocalSportsFacilities } from './localFacilityService'
 
 interface ApiSuccess<T> {
 	success: true
@@ -104,12 +107,35 @@ export async function getAvailabilitySummary(date?: string, tenant = 'obc-sport'
 	return response.data.data
 }
 
-export async function getSportsFacilities(tenant = 'obc-sport') {
+export async function getSportsFacilitiesFromApi(tenant = 'obc-sport') {
 	const response = await api.get<ApiSuccess<SportsFacility[]>>('/sports/resources', {
 		params: { tenant },
-		timeout: 10_000,
+		timeout: 3_000,
 	})
 	return response.data.data
+}
+
+export async function getSportsFacilities(tenant = 'obc-sport') {
+	try {
+		return await getSportsFacilitiesFromApi(tenant)
+	} catch {
+		return getLocalSportsFacilities()
+	}
+}
+
+export function normalizeSportsFacilities(resources: SportsFacility[]): SportsFacility[] {
+	const text = (resource: SportsFacility) => `${resource.slug} ${resource.name} ${resource.description ?? ''} ${resource.sportTypes.join(' ')}`.toLocaleLowerCase('id-ID')
+	const find = (matcher: (resource: SportsFacility) => boolean) => resources.find(matcher)
+
+	const categories: Array<(resource: SportsFacility) => boolean> = [
+		(resource) => /lapangan[- ]?f1|futsal[- ]?f1|lapang[- ]?f1/.test(text(resource)) || (/futsal/.test(text(resource)) && /f1|utama/.test(text(resource))),
+		(resource) => /lapangan[- ]?f2|futsal[- ]?f2|lapang[- ]?f2/.test(text(resource)) || (/futsal/.test(text(resource)) && /f2/.test(text(resource))),
+		(resource) => /sepak|soccer|football|lapang[- ]?bola/.test(text(resource)) || resource.sportTypes.some((sport) => sport === 'sepakbola'),
+		(resource) => /biliard|billiard/.test(text(resource)) || resource.sportTypes.some((sport) => sport === 'biliard'),
+		(resource) => /tenis[- ]?meja|table[- ]?tennis|table_tennis/.test(text(resource)) || resource.sportTypes.some((sport) => sport === 'tenis-meja' || sport === 'table_tennis'),
+	]
+
+	return categories.map((matcher) => find(matcher)).filter((resource): resource is SportsFacility => Boolean(resource))
 }
 
 export async function getFacilityAvailability(

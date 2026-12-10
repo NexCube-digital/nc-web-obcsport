@@ -182,6 +182,11 @@ function SuccesOrder() {
                 <img
                   src={lapangF1}
                   alt={data.facility}
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
+                  width={172}
+                  height={78}
                   className="h-[78px] w-[172px] shrink-0 rounded-lg object-cover"
                 />
                 <div>

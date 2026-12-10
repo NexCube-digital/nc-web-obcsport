@@ -1,7 +1,8 @@
-import { lazy } from 'react'
+import { lazy, Suspense } from 'react'
 import { Navigate, Outlet, Route, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 
+const ProtectedProviders = lazy(() => import('./ProtectedProviders'))
 const LandingPage = lazy(() => import('../pages/LandingPage.tsx'))
 const DetailCourt = lazy(() => import('../pages/landing/DetailCourt.tsx'))
 const BookingPage = lazy(() => import('../pages/landing/booking/Booking.tsx'))
@@ -38,7 +39,13 @@ function RequireAuth() {
 		return <Navigate to="/login" state={{ from: location }} replace />
 	}
 
-	return <Outlet />
+	return (
+		<Suspense fallback={null}>
+			<ProtectedProviders>
+				<Outlet />
+			</ProtectedProviders>
+		</Suspense>
+	)
 }
 
 const AppRoutes = (

@@ -41,7 +41,7 @@ function DeferredSection({
     const section = sectionRef.current
     if (!section) return
 
-    const preloadDistance = Math.min(Math.max(window.innerHeight * 0.25, 300), 520)
+    const preloadDistance = Math.min(Math.max(window.innerHeight * 0.08, 120), 180)
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return

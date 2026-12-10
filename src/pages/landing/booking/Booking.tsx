@@ -1,17 +1,15 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Clock3, MapPin, RefreshCw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import LandingNavbar from '../../../components/layout/LandingNavbar'
-import LandingFooter from '../../../components/layout/Footer'
-import Kalender from './Kalender'
-import BookingModal, { type SelectedBookingSlot } from './Modal'
+const LandingFooter = lazy(() => import('../../../components/layout/Footer'))
+const Kalender = lazy(() => import('./Kalender'))
+import type { SelectedBookingSlot } from './Modal'
+
+const BookingModal = lazy(() => import('./Modal'))
 import { isPastSlot } from '../../../utils/orders/checkoutDateUtils'
-import {
-	getFacilityAvailability,
-	getSportsFacilities,
-	type FacilityAvailability,
-	type SportsFacility,
-} from '../../../services/facilityService'
+import { getLocalSportsFacilities } from '../../../services/localFacilityService'
+import type { FacilityAvailability, SportsFacility } from '../../../services/facilityService'
 
 type LoadStatus = 'loading' | 'ready' | 'error'
 
@@ -32,8 +30,9 @@ function formatSlotTime(value: string) {
 
 export default function Booking() {
 	const { t, i18n } = useTranslation()
-	const [facilities, setFacilities] = useState<SportsFacility[]>([])
-	const [facilityStatus, setFacilityStatus] = useState<LoadStatus>('loading')
+	const [facilities, setFacilities] = useState<SportsFacility[]>(() => getLocalSportsFacilities())
+	const [facilityStatus, setFacilityStatus] = useState<LoadStatus>('ready')
+	const [usingLocalFacilities, setUsingLocalFacilities] = useState(true)
 	const [availabilityResult, setAvailabilityResult] = useState<{
 		key: string
 		data: Record<string, FacilityAvailability>
@@ -46,10 +45,14 @@ export default function Booking() {
 	const [refreshVersion, setRefreshVersion] = useState(0)
 
 	useEffect(() => {
+		if (window.matchMedia('(max-width: 767px)').matches) return
 		let active = true
-		getSportsFacilities()
+		const sync = () => {
+		void import('../../../services/facilityService').then(({ getSportsFacilities }) => getSportsFacilities())
 			.then((items) => {
 				if (active) {
+					const localIds = new Set(getLocalSportsFacilities().map((item) => item.id))
+					setUsingLocalFacilities(items.every((item) => localIds.has(item.id)))
 					setFacilities(items)
 					setFacilityStatus('ready')
 				}
@@ -57,7 +60,18 @@ export default function Booking() {
 			.catch(() => {
 				if (active) setFacilityStatus('error')
 			})
-		return () => { active = false }
+		}
+		const idleId = typeof window.requestIdleCallback === 'function'
+			? window.requestIdleCallback(sync, { timeout: 1500 })
+			: window.setTimeout(sync, 500)
+		return () => {
+			active = false
+			if (typeof window.requestIdleCallback === 'function' && typeof idleId === 'number') {
+				window.cancelIdleCallback(idleId)
+			} else {
+				window.clearTimeout(idleId)
+			}
+		}
 	}, [])
 
 	useEffect(() => {
@@ -72,7 +86,9 @@ export default function Booking() {
 	const scheduleKey = `${selectedDate}|${activeSport ?? ''}|${resourceKey}|${refreshVersion}`
 	const currentAvailability = availabilityResult?.key === scheduleKey ? availabilityResult : null
 	const availability = currentAvailability?.data ?? {}
-	const availabilityStatus: LoadStatus = facilityStatus !== 'ready'
+	const availabilityStatus: LoadStatus = usingLocalFacilities
+		? 'ready'
+		: facilityStatus !== 'ready'
 		? facilityStatus
 		: !activeSport || currentAvailability
 			? currentAvailability?.error ? 'error' : 'ready'
@@ -80,14 +96,18 @@ export default function Booking() {
 
 	useEffect(() => {
 		let active = true
-		if (facilityStatus !== 'ready' || !activeSport) {
+		if (facilityStatus !== 'ready' || !activeSport || usingLocalFacilities) {
 			return () => { active = false }
 		}
 
-		Promise.all(facilities.filter((facility) => activeSport && facility.sportTypes.includes(activeSport)).map(async (facility) => [
-			facility.id,
-			await getFacilityAvailability(facility.id, selectedDate, activeSport),
-		] as const))
+		void import('../../../services/facilityService').then(({ getFacilityAvailability }) =>
+			Promise.all(facilities
+				.filter((facility) => activeSport && facility.sportTypes.includes(activeSport))
+				.map(async (facility) => [
+					facility.id,
+					await getFacilityAvailability(facility.id, selectedDate, activeSport),
+				] as const)),
+		)
 			.then((results) => {
 				if (active) {
 					setAvailabilityResult({ key: scheduleKey, data: Object.fromEntries(results), error: false })
@@ -98,7 +118,7 @@ export default function Booking() {
 			})
 
 		return () => { active = false }
-	}, [activeSport, facilities, facilityStatus, resourceKey, scheduleKey, selectedDate])
+	}, [activeSport, facilities, facilityStatus, resourceKey, scheduleKey, selectedDate, usingLocalFacilities])
 
 	const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'id-ID'
 	const dateLabel = selectedDate
@@ -110,7 +130,7 @@ export default function Booking() {
 	const retry = () => {
 		if (facilityStatus === 'error') {
 			setFacilityStatus('loading')
-			getSportsFacilities()
+			void import('../../../services/facilityService').then(({ getSportsFacilities }) => getSportsFacilities())
 				.then((items) => {
 					setFacilities(items)
 					setFacilityStatus('ready')
@@ -119,6 +139,57 @@ export default function Booking() {
 			return
 		}
 		setRefreshVersion((version) => version + 1)
+	}
+
+	const isMobileViewport = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+
+	if (isMobileViewport) {
+		return (
+			<div className="min-h-screen bg-[#FDFCF7] font-body text-[#343133]">
+				<LandingNavbar />
+				<main>
+					<section className="border-b border-[#DDE5D5] bg-[#F3F6EE] px-4 py-6">
+						<p className="font-heading text-[10px] font-bold uppercase tracking-[0.18em] text-[#62751E]">OBC Sport Center</p>
+						<h1 className="mt-1 font-heading text-xl font-bold leading-tight text-[#243523]">{t('bookingPage.title')}</h1>
+						<p className="mt-1 text-xs leading-5 text-[#59635A]">{t('bookingPage.subtitle')}</p>
+					</section>
+					<section className="px-4 py-5">
+						<label className="block text-[10px] font-bold uppercase tracking-[0.15em] text-[#62751E]">
+							{t('bookingPage.chooseDate')}
+							<input
+								type="date"
+								value={selectedDate}
+								min={localDateValue()}
+								onChange={(event) => setSelectedDate(event.target.value)}
+								className="mt-2 block h-11 w-full rounded-lg border border-[#D8E1D2] bg-white px-3 text-sm text-[#263626]"
+							/>
+						</label>
+						{sports.length > 0 && (
+							<div role="tablist" aria-label={t('bookingPage.sportCategories')} className="mt-4 flex gap-2 overflow-x-auto pb-1">
+								{sports.map((sport) => (
+									<button key={sport} type="button" role="tab" aria-selected={activeSport === sport} onClick={() => setSelectedSport(sport)} className={`shrink-0 rounded-lg border px-3 py-2 text-xs font-semibold capitalize ${activeSport === sport ? 'border-[#1F5A2A] bg-[#1F5A2A] text-white' : 'border-[#D8E1D2] bg-white text-[#59635A]'}`}>{humanize(sport)}</button>
+								))}
+							</div>
+						)}
+						<div className="mt-4 divide-y divide-[#E1E8DD] border-y border-[#E1E8DD]">
+							{visibleFacilities.slice(0, 4).map((facility) => (
+								<article key={facility.id} className="py-4">
+									<h2 className="font-heading text-sm font-bold text-[#263626]">{facility.name}</h2>
+									<p className="mt-1 flex items-center gap-1.5 text-xs text-[#687269]">
+										<MapPin size={13} className="shrink-0" aria-hidden="true" />
+										{facility.location ? `${facility.location.name}, ${facility.location.city}` : t('bookingPage.locationUnavailable')}
+									</p>
+									<p className="mt-2 text-xs text-[#687269]">{t('bookingPage.noSchedule')}</p>
+								</article>
+							))}
+						</div>
+					</section>
+				</main>
+				{selectedSlot && (
+					<Suspense fallback={null}><BookingModal selected={selectedSlot} date={dateLabel} bookingDate={selectedDate} language={locale} onClose={() => setSelectedSlot(null)} /></Suspense>
+				)}
+			</div>
+		)
 	}
 
 	return (
@@ -138,7 +209,9 @@ export default function Booking() {
 				</section>
 
 				<section className="mx-auto grid max-w-[1200px] items-start gap-5 px-4 py-7 sm:px-6 sm:py-9 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-7">
-					<Kalender selectedDate={selectedDate} onSelectDate={setSelectedDate} />
+					<Suspense fallback={<div aria-hidden="true" className="h-[520px] rounded-lg border border-[#D8E1D2] bg-white" />}>
+						<Kalender selectedDate={selectedDate} onSelectDate={setSelectedDate} />
+					</Suspense>
 					<div className="min-w-0">
 					<div className="flex flex-col gap-4 border-b border-[#E1E8DD] pb-4 sm:flex-row sm:items-end sm:justify-between">
 						<div>
@@ -272,7 +345,9 @@ export default function Booking() {
 					</div>
 				</section>
 			</main>
-			<LandingFooter />
+			<Suspense fallback={null}>
+				<LandingFooter />
+			</Suspense>
 			{selectedSlot && (
 				<BookingModal
 					selected={selectedSlot}

@@ -130,7 +130,7 @@ export function SessionMembership({ selectedPackage, schedules, facilities, onUp
 
       <div className="mt-4 grid items-start gap-5 lg:grid-cols-[minmax(240px,360px)_minmax(0,1fr)]">
         <div>
-          <img src={facilityImage} alt={selectedFacility?.name ?? t('membership.schedule.facility')} className="h-[220px] w-full rounded-xl object-cover md:h-[280px]" />
+          <img src={facilityImage} alt={selectedFacility?.name ?? t('membership.schedule.facility')} loading="eager" fetchPriority="high" decoding="async" width={360} height={220} className="h-[220px] w-full rounded-xl object-cover md:h-[280px]" />
           <h5 className="mt-4 font-heading text-lg font-bold text-[#343133]">{selectedFacility?.name ?? t('membership.schedule.chooseFacility')}</h5>
           <p className="mt-1 text-xs text-[#6F6B6E]">{selectedFacility?.location?.name ?? 'OBC Sport Center'}</p>
 

@@ -1,0 +1,41 @@
+{
+  "samples": 50,
+  "targets": {
+    "preview": {
+      "url": "http://localhost:4173/",
+      "success": 50,
+      "failures": 0,
+      "packetLossPercent": 0,
+      "rtt": {
+        "minMs": 3.523800000000051,
+        "avgMs": 16.555318000000003,
+        "maxMs": 527.7575,
+        "jitterMs": 11.963855102040807
+      },
+      "ttfb": {
+        "minMs": 2.918800000000033,
+        "avgMs": 15.148302000000001,
+        "maxMs": 521.6178,
+        "jitterMs": 11.628426530612213
+      }
+    },
+    "api": {
+      "url": "http://localhost:3000/api/v1/health",
+      "success": 50,
+      "failures": 0,
+      "packetLossPercent": 0,
+      "rtt": {
+        "minMs": 97.9395999999997,
+        "avgMs": 204.50649799999997,
+        "maxMs": 1896.0326000000002,
+        "jitterMs": 84.09498979591842
+      },
+      "ttfb": {
+        "minMs": 97.24350000000004,
+        "avgMs": 203.87647399999997,
+        "maxMs": 1893.7866999999999,
+        "jitterMs": 83.9028265306123
+      }
+    }
+  }
+}

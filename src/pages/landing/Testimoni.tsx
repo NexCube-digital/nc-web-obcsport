@@ -1,5 +1,4 @@
-import { useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -9,7 +8,6 @@ import reviewIcon from '../../assets/icon/image.png'
 import { useAuth } from '../../hooks/useAuth'
 import { getSportsFacilities } from '../../services/facilityService'
 import { getPublishedTestimonials, type PublicTestimonial } from '../../services/testimonialService'
-import { queryKeys } from '../../utils/queryKeys'
 
 
 interface FeaturedReview extends PublicTestimonial {
@@ -30,21 +28,33 @@ function Testimoni() {
 	const { isLoggedIn } = useAuth()
 	const [activeTesti, setActiveTesti] = useState(0)
 	const [isTestimonialOpen, setIsTestimonialOpen] = useState(false)
-	const queryClient = useQueryClient()
-	const { data: facilities = [] } = useQuery({
-		queryKey: queryKeys.sportsFacilities(),
-		queryFn: () => getSportsFacilities(),
-		staleTime: 5 * 60_000,
-	})
-	const reviewsQuery = useQuery({
-		queryKey: queryKeys.publicTestimonials,
-		queryFn: getPublishedTestimonials,
-		select: mapFeaturedReviews,
-		staleTime: 5 * 60_000,
-	})
-	const reviews = reviewsQuery.data ?? []
-	const isLoadingReviews = reviewsQuery.isPending
-	const hasLoadError = reviewsQuery.isError
+	const [facilities, setFacilities] = useState<{ id: string; name: string }[]>([])
+	const [reviews, setReviews] = useState<FeaturedReview[]>([])
+	const [isLoadingReviews, setIsLoadingReviews] = useState(true)
+	const [hasLoadError, setHasLoadError] = useState(false)
+
+	const loadReviews = async () => {
+		setIsLoadingReviews(true)
+		setHasLoadError(false)
+		try {
+			const [facilityItems, reviewItems] = await Promise.all([getSportsFacilities(), getPublishedTestimonials()])
+			setFacilities(facilityItems.map((item) => ({ id: item.id, name: item.name })))
+			setReviews(mapFeaturedReviews(reviewItems))
+		} catch {
+			setHasLoadError(true)
+		} finally {
+			setIsLoadingReviews(false)
+		}
+	}
+
+	useEffect(() => {
+		if (typeof window.requestIdleCallback === 'function') {
+			const idleId = window.requestIdleCallback(() => { void loadReviews() }, { timeout: 1500 })
+			return () => window.cancelIdleCallback(idleId)
+		}
+		const timer = window.setTimeout(() => { void loadReviews() }, 500)
+		return () => window.clearTimeout(timer)
+	}, [])
 	const testimonial = reviews[activeTesti]
 	const dateLabel = new Intl.DateTimeFormat(i18n.resolvedLanguage?.startsWith('en') ? 'en-US' : 'id-ID', {
 		day: 'numeric',
@@ -157,7 +167,7 @@ function Testimoni() {
 						facilityName={testimonial?.facilityName ?? facilities[0]?.name ?? 'OBC Sport Center'}
 						dateLabel={dateLabel}
 						resourceId={testimonial?.resourceId ?? facilities[0]?.id ?? ''}
-						onSubmit={() => { void queryClient.invalidateQueries({ queryKey: queryKeys.publicTestimonials }) }}
+						onSubmit={() => { void loadReviews() }}
 					/>,
 					document.body,
 				)}

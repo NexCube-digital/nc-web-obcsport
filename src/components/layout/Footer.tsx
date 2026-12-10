@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowUp, Globe, Headphones, Mail, MapPin } from 'lucide-react'
 import { api } from '../../services/apiService'
-import logo from '../../assets/logo/obclogo.webp'
+import logo from '../../assets/logo/obclogo-optimized.webp'
 import lapangF1Image from '../../assets/images/lapang/Lapang F1.webp'
 import whatsappIcon from '../../assets/icon/whatsapp2.svg'
 
@@ -162,14 +162,24 @@ function Footer() {
 			className="flex min-h-[min(100svh,820px)] flex-col bg-white p-2 pb-[calc(var(--bottom-nav-height,64px)+8px)] sm:px-[34px] sm:py-[20px] sm:pb-[calc(var(--bottom-nav-height,64px)+20px)] md:min-h-0 lg:block lg:pb-[20px]"
 		>
 			<div
-				className="relative mx-auto flex w-full flex-1 flex-col overflow-hidden rounded-[20px] bg-cover bg-center bg-no-repeat md:rounded-[25px] lg:block lg:min-h-[550px]"
+				className="relative isolate mx-auto flex w-full flex-1 flex-col overflow-hidden rounded-[20px] bg-cover bg-center bg-no-repeat md:rounded-[25px] lg:block lg:min-h-[550px]"
 				style={{
 					backgroundColor: 'rgba(1, 38, 3, 0.84)',
-					backgroundImage: `linear-gradient(180deg, rgba(1, 38, 3, 0.84) 0%, rgba(1, 38, 3, 0.84) 100%), url(${lapangF1Image})`,
 				}}
 			>
+				<img
+					src={lapangF1Image}
+					alt=""
+					aria-hidden="true"
+					loading="lazy"
+					decoding="async"
+					width={1050}
+					height={786}
+					className="absolute inset-0 z-0 h-full w-full object-cover"
+				/>
+				<div aria-hidden="true" className="absolute inset-0 z-[1] bg-[rgba(1,38,3,0.84)]" />
 				{/* ===== Konten utama ===== */}
-				<div className="mx-auto flex w-full max-w-[1246px] flex-1 flex-col justify-center px-4 pb-[clamp(2px,1svh,16px)] pt-[clamp(10px,2.8svh,26px)] md:flex-none md:px-8 md:pb-2 md:pt-12 lg:block lg:px-12 lg:pb-0 lg:pt-[60px]">
+				<div className="relative z-10 mx-auto flex w-full max-w-[1246px] flex-1 flex-col justify-center px-4 pb-[clamp(2px,1svh,16px)] pt-[clamp(10px,2.8svh,26px)] md:flex-none md:px-8 md:pb-2 md:pt-12 lg:block lg:px-12 lg:pb-0 lg:pt-[60px]">
 					{/*
 					 * Grid:
 					 * - Mobile  : 2 kolom
@@ -306,7 +316,7 @@ function Footer() {
 				</div>
 
 				{/* Tombol kembali ke atas versi desktop (posisi asli, tidak diubah) */}
-				<div className="hidden lg:absolute lg:bottom-[105px] lg:right-12 lg:block">
+				<div className="relative z-10 hidden lg:absolute lg:bottom-[105px] lg:right-12 lg:block">
 					<button
 						type="button"
 						onClick={scrollToTop}
@@ -318,7 +328,7 @@ function Footer() {
 				</div>
 
 				{/* Tombol kembali ke atas versi mobile/tablet: tepat di atas teks "OBC GROUP", rata kanan */}
-				<div className="flex shrink-0 justify-end px-4 md:mt-4 md:px-8 lg:hidden [@media(max-width:1023px)_and_(max-height:640px)]:hidden">
+				<div className="relative z-10 flex shrink-0 justify-end px-4 md:mt-4 md:px-8 lg:hidden [@media(max-width:1023px)_and_(max-height:640px)]:hidden">
 					<button
 						type="button"
 						onClick={scrollToTop}
@@ -332,7 +342,7 @@ function Footer() {
 				{/* ===== Teks besar "OBC GROUP" (memudar ke bawah) ===== */}
 				{/* Disembunyikan di layar sangat pendek (tinggi ≤ 640px) karena hanya dekorasi.
 				    Di tablet ukurannya ikut lebar layar (vw) supaya proporsional di 768–1023px. */}
-				<div className="mx-auto mt-1 flex h-[clamp(36px,calc(7svh_-_6px),64px)] w-full max-w-[1246px] shrink-0 justify-center overflow-hidden md:mt-4 md:h-[clamp(80px,11vw,110px)] lg:mt-[36px] lg:h-[110px] [@media(max-width:1023px)_and_(max-height:640px)]:hidden">
+				<div className="relative z-10 mx-auto mt-1 flex h-[clamp(36px,calc(7svh_-_6px),64px)] w-full max-w-[1246px] shrink-0 justify-center overflow-hidden md:mt-4 md:h-[clamp(80px,11vw,110px)] lg:mt-[36px] lg:h-[110px] [@media(max-width:1023px)_and_(max-height:640px)]:hidden">
 					<span
 						aria-hidden="true"
 						className="mt-[2px] w-auto max-w-full select-none whitespace-nowrap bg-clip-text text-center font-['Montserrat'] text-[clamp(34px,min(12vw,8svh),56px)] font-black leading-[1.1] text-transparent md:text-[clamp(64px,11vw,96px)] lg:mt-[10px] lg:h-[83px] lg:text-[90px] lg:leading-[83px] xl:text-[105px]"
@@ -345,7 +355,7 @@ function Footer() {
 				</div>
 
 				{/* ===== Bar bawah ===== */}
-				<div className="shrink-0 lg:border-t lg:border-white/10">
+				<div className="relative z-10 shrink-0 lg:border-t lg:border-white/10">
 					<div className="mx-auto flex w-full max-w-[1246px] flex-col items-center gap-1 px-4 pb-[clamp(6px,1.8svh,20px)] pt-1 text-center font-['Montserrat'] text-[11px] font-normal leading-4 tracking-[0px] text-white md:gap-1.5 md:px-6 md:pb-5 md:pt-2 md:text-[12px] lg:h-[70px] lg:min-h-[70px] lg:flex-row lg:justify-between lg:gap-4 lg:px-10 lg:py-5 lg:text-left xl:px-12">
 						{/* Mobile/tablet: teks hak cipta diringkas, tanpa pilihan bahasa */}
 						<p className="lg:hidden">© {new Date().getFullYear()} OBC Group. {t('footer.rights')}</p>

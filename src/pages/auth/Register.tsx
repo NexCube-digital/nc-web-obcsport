@@ -61,11 +61,6 @@ function Register() {
     }
   }, [isPolicyModalOpen])
 
-  useEffect(() => {
-    if (!import.meta.env.VITE_GOOGLE_CLIENT_ID) return
-    void loadGoogleIdentity().catch(() => undefined)
-  }, [])
-
   const openPolicyModal = () => {
     setHasReadPolicy(false)
     setIsPolicyModalOpen(true)

@@ -5,7 +5,9 @@ import { useTranslation } from "react-i18next";
 import {
   fallbackCourtImage,
   getCourtImages,
-  getPublicCourts,
+  getPublicCourtsFromApi,
+  getLocalPublicCourts,
+  normalizeSportsFacilities,
   formatCourtPrice,
   type PublicCourt,
 } from "./publicCourt";
@@ -31,33 +33,51 @@ function CourtImage({ court }: { court: PublicCourt }) {
 export default function Court() {
   const { t } = useTranslation();
   const [courts, setCourts] = useState<PublicCourt[]>([]);
-  const [status, setStatus] = useState<"loading" | "ready" | "error">(
-    "loading",
-  );
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
 
   const loadCourts = () => {
     setStatus("loading");
-    getPublicCourts()
+    getPublicCourtsFromApi()
       .then((resources) => {
-        setCourts(resources);
+        const normalized = normalizeSportsFacilities(resources);
+        setCourts(normalized.length ? normalized : getLocalPublicCourts());
         setStatus("ready");
       })
-      .catch(() => setStatus("error"));
+      .catch(() => {
+        setCourts(getLocalPublicCourts());
+        setStatus("ready");
+      });
   };
 
   useEffect(() => {
     let active = true;
-    getPublicCourts()
-      .then((resources) => {
-        if (!active) return;
-        setCourts(resources);
-        setStatus("ready");
-      })
-      .catch(() => {
-        if (active) setStatus("error");
-      });
+
+    const sync = () => {
+      getPublicCourtsFromApi()
+        .then((resources) => {
+          if (!active) return;
+          const normalized = normalizeSportsFacilities(resources);
+          setCourts(normalized.length ? normalized : getLocalPublicCourts());
+          setStatus("ready");
+        })
+        .catch(() => {
+          if (!active) return;
+          setCourts(getLocalPublicCourts());
+          setStatus("ready");
+        });
+    };
+
+    const idleId = typeof window.requestIdleCallback === 'function'
+      ? window.requestIdleCallback(sync, { timeout: 1500 })
+      : window.setTimeout(sync, 500);
+
     return () => {
       active = false;
+      if (typeof window.requestIdleCallback === 'function' && typeof idleId === 'number') {
+        window.cancelIdleCallback(idleId);
+      } else {
+        window.clearTimeout(idleId);
+      }
     };
   }, []);
 

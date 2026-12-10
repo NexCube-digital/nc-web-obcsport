@@ -24,7 +24,17 @@ export interface StatePageProps {
 }
 
 function StateIllustration({ src }: { src: string }) {
-  return <img src={src} alt="" className="h-[180px] w-[180px] object-contain" />;
+  return (
+    <img
+      src={src}
+      alt=""
+      width={180}
+      height={180}
+      loading="eager"
+      decoding="sync"
+      className="h-[180px] w-[180px] object-contain"
+    />
+  );
 }
 
 function RestrictionIllustration() {

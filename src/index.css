@@ -16,7 +16,7 @@
   --color-obc-badge-bg: #EBEEDC;
 
   --font-heading: "Poppins", sans-serif;
-  --font-body: "Montserrat", sans-serif;
+  --font-body: "Poppins", sans-serif;
 }
 
 :root {
@@ -43,7 +43,7 @@
 
   /* Typography */
   --font-heading: "Poppins", sans-serif;
-  --font-body: "Montserrat", sans-serif;
+  --font-body: "Poppins", sans-serif;
 
   font-family: var(--font-body);
   color: var(--obc-charcoal);
@@ -55,6 +55,56 @@
 
 * {
   box-sizing: border-box;
+}
+
+@keyframes hero-fade {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hero-progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.hero-anim {
+  animation: hero-fade 700ms ease-in-out;
+}
+
+.hero-crossfade {
+  transition: opacity 700ms ease-in-out;
+}
+
+@media (max-width: 767px) {
+  .hero-anim {
+    animation: none;
+  }
+}
+
+.hero-progress {
+  animation: hero-progress-fill 6s linear both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-anim {
+    animation: none;
+  }
+
+  .hero-progress {
+    animation: none;
+  }
+
+  .hero-crossfade {
+    transition: none;
+  }
 }
 
 html {
@@ -147,40 +197,8 @@ html {
 }
 
 @font-face {
-  font-family: "Poppins";
-  src: url("./assets/font/Poppins/Poppins-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Poppins";
-  src: url("./assets/font/Poppins/Poppins-Medium.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Poppins";
-  src: url("./assets/font/Poppins/Poppins-SemiBold.woff2") format("woff2");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Poppins";
-  src: url("./assets/font/Poppins/Poppins-Bold.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
   font-family: "Montserrat";
-  src: url("./assets/font/Montserrat/Montserrat-VariableFont_wght.woff2") format("woff2");
+  src: url("./assets/font/Montserrat/Montserrat-Latin.woff2") format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -193,3 +211,36 @@ html {
   font-style: normal;
   font-display: swap;
 }
+
+@font-face {
+  font-family: "Poppins";
+  src: url("./assets/font/Poppins/Poppins-Regular-Latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("./assets/font/Poppins/Poppins-Medium-Latin.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("./assets/font/Poppins/Poppins-SemiBold-Latin.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("./assets/font/Poppins/Poppins-Bold-Latin.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+

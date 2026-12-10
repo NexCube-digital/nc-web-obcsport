@@ -260,7 +260,21 @@ function toFacilityCards(resources: SportsFacility[], t: TFunction): FacilityCar
   const resourcesBySlug = new Map(resources.map((resource) => [resource.slug, resource]))
   const facilities: FacilityCard[] = []
   const appendResource = (slug: string, name: string, sportTypes?: string[], description?: string) => {
-    const resource = resourcesBySlug.get(slug)
+    const aliases = slug === 'lapangan-f1'
+      ? ['lapangan-f1', 'futsal-f1']
+      : slug === 'lapangan-f2'
+        ? ['lapangan-f2', 'futsal-f2']
+        : slug === 'lapang-sepak-bola'
+          ? ['lapang-sepak-bola', 'lapangan-sepak-bola', 'sepak-bola', 'sepakbola-f2']
+          : [slug]
+    const resource = aliases.map((alias) => resourcesBySlug.get(alias)).find(Boolean)
+      ?? resources.find((item) => {
+        const text = `${item.slug} ${item.name} ${item.description ?? ''} ${item.sportTypes.join(' ')}`.toLocaleLowerCase('id-ID')
+        if (slug === 'lapangan-f1') return /lapangan[- ]?f1|futsal[- ]?f1/.test(text) || (/futsal/.test(text) && /f1|utama/.test(text))
+        if (slug === 'lapangan-f2') return /lapangan[- ]?f2|futsal[- ]?f2/.test(text) || (/futsal/.test(text) && /f2/.test(text))
+        if (slug === 'lapang-sepak-bola') return /sepak|soccer|football|lapang[- ]?bola/.test(text) || item.sportTypes.includes('sepakbola')
+        return false
+      })
     if (!resource) return
     const card = toFacilityCard(resource, t)
     card.name = name

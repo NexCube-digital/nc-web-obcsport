@@ -48,7 +48,7 @@ function FacilityDetails({ variant, facilityName = COURT_NAME, image = fallbackC
   return (
     variant === 'mobile' ? (
       <div>
-        <img src={facilityImage} alt={facilityName} onError={(event) => { event.currentTarget.src = fallbackCourtImage }} className="h-[clamp(245px,40svh,340px)] w-full rounded-2xl object-cover" />
+        <img src={facilityImage} alt={facilityName} loading="eager" fetchPriority="high" decoding="async" width={800} height={450} onError={(event) => { event.currentTarget.src = fallbackCourtImage }} className="h-[clamp(245px,40svh,340px)] w-full rounded-2xl object-cover" />
         <h1 className="mt-5 font-heading text-2xl font-bold text-[#121212]">{facilityName}</h1>
         <p className="mt-1 text-sm text-[#6F6B6E]">{locationName} - {facilityName}</p>
 
@@ -96,7 +96,7 @@ function FacilityDetails({ variant, facilityName = COURT_NAME, image = fallbackC
       </div>
     ) : (
       <div>
-        <img src={facilityImage} alt={facilityName} onError={(event) => { event.currentTarget.src = fallbackCourtImage }} className="h-[clamp(400px,50svh,560px)] w-full rounded-xl object-cover" />
+        <img src={facilityImage} alt={facilityName} loading="eager" fetchPriority="high" decoding="async" width={800} height={450} onError={(event) => { event.currentTarget.src = fallbackCourtImage }} className="h-[clamp(400px,50svh,560px)] w-full rounded-xl object-cover" />
         <h1 className="mt-6 font-heading text-3xl font-bold text-[#343133]">{facilityName}</h1>
         <div className="mt-1 flex items-center gap-2">
           <div className="flex gap-0.5" aria-hidden="true">
