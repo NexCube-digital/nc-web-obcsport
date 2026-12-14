@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { CalendarDays, Home, LayoutDashboard, LogIn, UserPlus } from 'lucide-react'
+import { changeAppLanguage } from '../../i18n'
 import logo from '../../assets/logo/unit bisnis/sport.webp'
 import { getStoredAccessToken, getStoredUser } from '../../utils/auth'
 
@@ -43,7 +44,7 @@ function NavbarLanding() {
   }, [isLegacyBookingActive, location.pathname])
 
   const handleSelectLang = (lang: Language) => {
-    void i18n.changeLanguage(lang.code === 'ENG' ? 'en' : 'id')
+    void changeAppLanguage(lang.code === 'ENG' ? 'en' : 'id')
     setIsLangOpen(false)
   }
 

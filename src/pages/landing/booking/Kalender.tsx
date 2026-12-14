@@ -24,9 +24,12 @@ export default function Kalender({ selectedDate, onSelectDate }: KalenderProps) 
 	const todayValue = localDateValue()
 	const currentMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1)
 	const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'id-ID'
+	const monthFormatter = new Intl.DateTimeFormat(locale, { month: 'long' })
+	const weekdayFormatter = new Intl.DateTimeFormat(locale, { weekday: 'short' })
+	const fullDateFormatter = new Intl.DateTimeFormat(locale, { dateStyle: 'full' })
 	const monthOptions = Array.from({ length: 12 }, (_, month) => ({
 		value: String(month),
-		label: new Intl.DateTimeFormat(locale, { month: 'long' }).format(new Date(2024, month, 1)),
+		label: monthFormatter.format(new Date(2024, month, 1)),
 	}))
 	const yearOptions = Array.from({ length: 11 }, (_, offset) => currentMonth.getFullYear() + offset)
 	const monthLabel = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(visibleMonth)
@@ -37,9 +40,9 @@ export default function Kalender({ selectedDate, onSelectDate }: KalenderProps) 
 		const date = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), index - leadingDays + 1)
 		return { date, value: localDateValue(date), inMonth: date.getMonth() === visibleMonth.getMonth() }
 	})
-	const weekdays = Array.from({ length: 7 }, (_, index) => new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(new Date(2024, 0, index + 1)))
+	const weekdays = Array.from({ length: 7 }, (_, index) => weekdayFormatter.format(new Date(2024, 0, index + 1)))
 	const selectedDateLabel = selectedDate
-		? new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${selectedDate}T00:00:00`))
+		? fullDateFormatter.format(new Date(`${selectedDate}T00:00:00`))
 		: ''
 
 	return (
@@ -88,7 +91,7 @@ export default function Kalender({ selectedDate, onSelectDate }: KalenderProps) 
 					const isSelected = value === selectedDate
 					const isToday = value === todayValue
 					return (
-						<button key={value} type="button" role="gridcell" disabled={disabled} aria-label={new Intl.DateTimeFormat(locale, { dateStyle: 'full' }).format(date)} aria-current={isToday ? 'date' : undefined} aria-pressed={isSelected} onClick={() => onSelectDate(value)} className={`mx-auto grid size-9 place-items-center rounded-full text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F5A2A] ${isSelected ? 'bg-[#1F5A2A] text-white shadow-sm ring-2 ring-[#1F5A2A]/20 ring-offset-2' : isToday ? 'bg-[#EAF4D7] text-[#1F5A2A] ring-1 ring-inset ring-[#B8CE8A] hover:bg-[#DDECC2]' : 'text-[#34413A] hover:bg-[#F3F6EE]'} disabled:cursor-default disabled:text-[#C7CCC3]`}>
+						<button key={value} type="button" role="gridcell" disabled={disabled} aria-label={fullDateFormatter.format(date)} aria-current={isToday ? 'date' : undefined} aria-pressed={isSelected} onClick={() => onSelectDate(value)} className={`mx-auto grid size-9 place-items-center rounded-full text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F5A2A] ${isSelected ? 'bg-[#1F5A2A] text-white shadow-sm ring-2 ring-[#1F5A2A]/20 ring-offset-2' : isToday ? 'bg-[#EAF4D7] text-[#1F5A2A] ring-1 ring-inset ring-[#B8CE8A] hover:bg-[#DDECC2]' : 'text-[#34413A] hover:bg-[#F3F6EE]'} disabled:cursor-default disabled:text-[#C7CCC3]`}>
 							{inMonth ? date.getDate() : ''}
 						</button>
 					)

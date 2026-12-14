@@ -1,3 +1,4 @@
+import '../../components/style/auth.css'
 import { useState, type FormEvent, useEffect } from 'react'
 import { Link, useSearchParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'

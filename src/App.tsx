@@ -35,6 +35,15 @@ function App() {
   const [isToasterEnabled, setIsToasterEnabled] = useState(false)
 
   useLayoutEffect(() => {
+    const isBookingRoute = location.pathname === '/booking'
+    document.documentElement.classList.toggle('booking-route', isBookingRoute)
+    const montserratPreload = document.getElementById('montserrat-font-preload')
+    if (montserratPreload instanceof HTMLLinkElement) {
+      montserratPreload.media = isBookingRoute ? 'not all' : 'all'
+    }
+  }, [location.pathname])
+
+  useLayoutEffect(() => {
     window.history.scrollRestoration = 'manual'
   }, [])
 

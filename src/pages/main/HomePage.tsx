@@ -148,7 +148,6 @@ function HomePage() {
         </ScrollReveal>
 
         <DeferredSection
-          className="min-h-[164px] sm:min-h-[190px]"
           placeholderClassName="min-h-[164px] sm:min-h-[190px]"
         >
           <Information />

@@ -332,7 +332,7 @@ function Footer() {
 				</div>
 
 				{/* ===== Teks besar "OBC GROUP" (memudar ke bawah) ===== */}
-				<div className="relative z-10 mx-auto mt-1 flex h-[clamp(36px,calc(7svh_-_6px),64px)] w-full max-w-[1246px] shrink-0 justify-center overflow-hidden md:mt-4 md:h-[clamp(80px,11vw,110px)] lg:mt-[36px] lg:h-[110px] [@media(max-width:1023px)_and_(max-height:640px)]:hidden">
+				<div className="pointer-events-none relative z-10 mx-auto mt-1 flex h-[clamp(36px,calc(7svh_-_6px),64px)] w-full max-w-[1246px] shrink-0 justify-center overflow-hidden md:mt-4 md:h-[clamp(80px,11vw,110px)] lg:mt-[36px] lg:h-[110px] [@media(max-width:1023px)_and_(max-height:640px)]:hidden">
 					<span
 						aria-hidden="true"
 						className="mt-[2px] w-auto max-w-full select-none whitespace-nowrap bg-clip-text text-center font-['Montserrat'] text-[clamp(34px,min(12vw,8svh),56px)] font-black leading-[1.1] text-transparent md:text-[clamp(64px,11vw,96px)] lg:mt-[10px] lg:h-[83px] lg:text-[90px] lg:leading-[83px] xl:text-[105px]"

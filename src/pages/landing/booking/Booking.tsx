@@ -1,64 +1,47 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import '../../../components/style/booking.css'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { getTodayKey } from '../../../utils/orders/checkoutDateUtils'
 import type { SelectedBookingSlot } from './Modal'
-import BookingMobileView from './BookingMobileView'
-
-const BookingDesktopView = lazy(() => import('./BookingDesktopView'))
+import BookingDesktopView from './BookingDesktopView'
 import { getLocalSportsFacilities } from '../../../services/localFacilityService'
 import type { FacilityAvailability, SportsFacility } from '../../../services/facilityService'
 
 type LoadStatus = 'loading' | 'ready' | 'error'
 
-function localDateValue(date = new Date()) {
-	const year = date.getFullYear()
-	const month = String(date.getMonth() + 1).padStart(2, '0')
-	const day = String(date.getDate()).padStart(2, '0')
-	return `${year}-${month}-${day}`
-}
-
 export default function Booking() {
 	const { i18n } = useTranslation()
 	const [facilities, setFacilities] = useState<SportsFacility[]>(() => getLocalSportsFacilities())
-	const [facilityStatus, setFacilityStatus] = useState<LoadStatus>('ready')
+	const [facilityStatus, setFacilityStatus] = useState<LoadStatus>('loading')
 	const [usingLocalFacilities, setUsingLocalFacilities] = useState(true)
 	const [availabilityResult, setAvailabilityResult] = useState<{
 		key: string
 		data: Record<string, FacilityAvailability>
 		error: boolean
 	} | null>(null)
-	const [selectedDate, setSelectedDate] = useState(localDateValue)
+	const [selectedDate, setSelectedDate] = useState(() => getTodayKey())
 	const [currentTime, setCurrentTime] = useState(() => new Date())
 	const [selectedSport, setSelectedSport] = useState('')
 	const [selectedSlot, setSelectedSlot] = useState<SelectedBookingSlot | null>(null)
 	const [refreshVersion, setRefreshVersion] = useState(0)
 
 	useEffect(() => {
-		if (window.matchMedia('(max-width: 767px)').matches) return
 		let active = true
-		const sync = () => {
-		void import('../../../services/facilityService').then(({ getSportsFacilities }) => getSportsFacilities())
+		void import('../../../services/facilityService').then(({ getSportsFacilitiesFromApi }) => getSportsFacilitiesFromApi())
 			.then((items) => {
-				if (active) {
-					const localIds = new Set(getLocalSportsFacilities().map((item) => item.id))
-					setUsingLocalFacilities(items.every((item) => localIds.has(item.id)))
-					setFacilities(items)
-					setFacilityStatus('ready')
-				}
+				if (!active) return
+				const localIds = new Set(getLocalSportsFacilities().map((item) => item.id))
+				setUsingLocalFacilities(items.length > 0 && items.every((item) => localIds.has(item.id)))
+				setFacilities(items)
+				setFacilityStatus('ready')
 			})
 			.catch(() => {
-				if (active) setFacilityStatus('error')
+				if (!active) return
+				setUsingLocalFacilities(true)
+				setFacilityStatus('error')
 			})
-		}
-		const idleId = typeof window.requestIdleCallback === 'function'
-			? window.requestIdleCallback(sync, { timeout: 1500 })
-			: window.setTimeout(sync, 500)
 		return () => {
 			active = false
-			if (typeof window.requestIdleCallback === 'function' && typeof idleId === 'number') {
-				window.cancelIdleCallback(idleId)
-			} else {
-				window.clearTimeout(idleId)
-			}
 		}
 	}, [])
 
@@ -74,10 +57,10 @@ export default function Booking() {
 	const scheduleKey = `${selectedDate}|${activeSport ?? ''}|${resourceKey}|${refreshVersion}`
 	const currentAvailability = availabilityResult?.key === scheduleKey ? availabilityResult : null
 	const availability = currentAvailability?.data ?? {}
-	const availabilityStatus: LoadStatus = usingLocalFacilities
-		? 'ready'
-		: facilityStatus !== 'ready'
+	const availabilityStatus: LoadStatus = facilityStatus !== 'ready'
 		? facilityStatus
+		: usingLocalFacilities
+		? 'error'
 		: !activeSport || currentAvailability
 			? currentAvailability?.error ? 'error' : 'ready'
 			: 'loading'
@@ -118,57 +101,41 @@ export default function Booking() {
 	const retry = () => {
 		if (facilityStatus === 'error') {
 			setFacilityStatus('loading')
-			void import('../../../services/facilityService').then(({ getSportsFacilities }) => getSportsFacilities())
+			void import('../../../services/facilityService').then(({ getSportsFacilitiesFromApi }) => getSportsFacilitiesFromApi())
 				.then((items) => {
+					const localIds = new Set(getLocalSportsFacilities().map((item) => item.id))
+					setUsingLocalFacilities(items.length > 0 && items.every((item) => localIds.has(item.id)))
 					setFacilities(items)
 					setFacilityStatus('ready')
 				})
-				.catch(() => setFacilityStatus('error'))
+				.catch(() => {
+					setUsingLocalFacilities(true)
+					setFacilityStatus('error')
+				})
 			return
 		}
 		setRefreshVersion((version) => version + 1)
 	}
 
-	const isMobileViewport = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
-
-	if (isMobileViewport) {
-		return (
-			<BookingMobileView
-				selectedDate={selectedDate}
-				dateLabel={dateLabel}
-				sports={sports}
-				activeSport={activeSport}
-				visibleFacilities={visibleFacilities}
-				selectedSlot={selectedSlot}
-				locale={locale}
-				onSelectDate={setSelectedDate}
-				onSelectSport={setSelectedSport}
-				onCloseSlot={() => setSelectedSlot(null)}
-			/>
-		)
-	}
-
 	return (
-		<Suspense fallback={null}>
-			<BookingDesktopView
-				selectedDate={selectedDate}
-				dateLabel={dateLabel}
-				sports={sports}
-				activeSport={activeSport}
-				visibleFacilities={visibleFacilities}
-				facilityStatus={facilityStatus}
-				availabilityStatus={availabilityStatus}
-				availability={availability}
-				currentTime={currentTime}
-				selectedSlot={selectedSlot}
-				locale={locale}
-				onSelectDate={setSelectedDate}
-				onSelectSport={setSelectedSport}
-				onSelectSlot={setSelectedSlot}
-				onRetry={retry}
-				onCloseSlot={() => setSelectedSlot(null)}
-			/>
-		</Suspense>
+		<BookingDesktopView
+			selectedDate={selectedDate}
+			dateLabel={dateLabel}
+			sports={sports}
+			activeSport={activeSport}
+			visibleFacilities={visibleFacilities}
+			facilityStatus={facilityStatus}
+			availabilityStatus={availabilityStatus}
+			availability={availability}
+			currentTime={currentTime}
+			selectedSlot={selectedSlot}
+			locale={locale}
+			onSelectDate={setSelectedDate}
+			onSelectSport={setSelectedSport}
+			onSelectSlot={setSelectedSlot}
+			onRetry={retry}
+			onCloseSlot={() => setSelectedSlot(null)}
+		/>
 	)
 }
 

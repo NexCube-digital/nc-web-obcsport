@@ -110,7 +110,7 @@ export async function getAvailabilitySummary(date?: string, tenant = 'obc-sport'
 export async function getSportsFacilitiesFromApi(tenant = 'obc-sport') {
 	const response = await api.get<ApiSuccess<SportsFacility[]>>('/sports/resources', {
 		params: { tenant },
-		timeout: 3_000,
+		timeout: 30_000,
 	})
 	return response.data.data
 }

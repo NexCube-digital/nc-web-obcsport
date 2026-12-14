@@ -3,6 +3,7 @@ import { ChevronDown, Globe, ShoppingCart, UserRound } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { changeAppLanguage } from '../../i18n'
 import { useAuth } from '../../hooks/useAuth'
 import { getImageUrl } from '../../utils/imageUrl'
 import { cartService, removeBackendCartItem, syncBackendCart } from '../../services/cart'
@@ -253,7 +254,7 @@ function MobileHeader({
                           role="option"
                           aria-selected={language.code === activeLanguage.code}
                           onClick={() => {
-                            void i18n.changeLanguage(language.code === 'ENG' ? 'en' : 'id')
+                            void changeAppLanguage(language.code === 'ENG' ? 'en' : 'id')
                             setIsLanguageMenuOpen(false)
                           }}
                           className={`w-full px-3 py-2 text-left text-xs font-heading hover:bg-[#FDFCF7] ${

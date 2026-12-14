@@ -6,7 +6,6 @@ import {
   fallbackCourtImage,
   getCourtImages,
   getPublicCourtsFromApi,
-  getLocalPublicCourts,
   normalizeSportsFacilities,
   formatCourtPrice,
   type PublicCourt,
@@ -40,12 +39,11 @@ export default function Court() {
     getPublicCourtsFromApi()
       .then((resources) => {
         const normalized = normalizeSportsFacilities(resources);
-        setCourts(normalized.length ? normalized : getLocalPublicCourts());
+        setCourts(normalized);
         setStatus("ready");
       })
       .catch(() => {
-        setCourts(getLocalPublicCourts());
-        setStatus("ready");
+        setStatus("error");
       });
   };
 
@@ -57,13 +55,12 @@ export default function Court() {
         .then((resources) => {
           if (!active) return;
           const normalized = normalizeSportsFacilities(resources);
-          setCourts(normalized.length ? normalized : getLocalPublicCourts());
+          setCourts(normalized);
           setStatus("ready");
         })
         .catch(() => {
           if (!active) return;
-          setCourts(getLocalPublicCourts());
-          setStatus("ready");
+          setStatus("error");
         });
     };
 

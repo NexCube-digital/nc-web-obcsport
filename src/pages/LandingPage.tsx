@@ -1,3 +1,4 @@
+import '../components/style/public.css'
 import { lazy, useEffect, useState } from 'react'
 import Navbar from '../components/layout/LandingNavbar'
 import BtnStart from '../components/ui/BtnStart'

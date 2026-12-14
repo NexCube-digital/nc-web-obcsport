@@ -17,6 +17,24 @@ const i18nOptions = {
   },
 }
 
+let englishBundlePromise: Promise<void> | null = null
+
+export async function changeAppLanguage(language: 'id' | 'en') {
+  if (language === 'en' && !i18n.hasResourceBundle('en', 'translation')) {
+    englishBundlePromise ??= import('./locales/en.json')
+      .then(({ default: en }) => {
+        i18n.addResourceBundle('en', 'translation', en, true, true)
+      })
+      .finally(() => {
+        englishBundlePromise = null
+      })
+
+    await englishBundlePromise
+  }
+
+  await i18n.changeLanguage(language)
+}
+
 i18n
   .use(LanguageDetector)
   .use(initReactI18next)

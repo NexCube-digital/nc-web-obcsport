@@ -9,7 +9,7 @@ const securityHeaders = {
     "object-src 'none'",
     "frame-ancestors 'none'",
     "form-action 'self'",
-    "script-src 'self' 'sha256-zn/nhxbOFjuwxp76M0HLnbc+OmwWUO3Q7foA+hKQPwo=' https://accounts.google.com https://accounts.google.com/gsi/ https://app.midtrans.com https://app.sandbox.midtrans.com",
+    "script-src 'self' 'sha256-5dtRYvLkLSw0UCa/Q5tMhtBRduBnwheV2SsSp3csZeA=' https://accounts.google.com https://accounts.google.com/gsi/ https://app.midtrans.com https://app.sandbox.midtrans.com",
     "style-src 'self' 'unsafe-inline' https://accounts.google.com",
     "img-src 'self' data: blob: https://*.obcgroup.id https://*.googleusercontent.com https://*.gstatic.com",
     "font-src 'self' data: https://*.gstatic.com",
@@ -25,7 +25,7 @@ const securityHeaders = {
 const developmentHeaders = {
   ...securityHeaders,
   'Content-Security-Policy': securityHeaders['Content-Security-Policy']
-    .replace(" 'sha256-zn/nhxbOFjuwxp76M0HLnbc+OmwWUO3Q7foA+hKQPwo='", '')
+    .replace(/\s+'sha256-[^']+'/g, '')
     .replace("script-src 'self'", "script-src 'self' 'unsafe-inline'")
     .replace(
       "connect-src 'self'",

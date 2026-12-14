@@ -1,5 +1,6 @@
+import '../../components/style/auth.css'
 import { lazy, Suspense, useEffect, useEffectEvent, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { useIsMobile } from '../../hooks/useIsMobile'
@@ -83,7 +84,6 @@ function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isGoogleReady, setIsGoogleReady] = useState(false)
   const location = useLocation()
-  const navigate = useNavigate()
   const isMobile = useIsMobile()
   const [googleButtonElement, setGoogleButtonElement] = useState<HTMLDivElement | null>(null)
 
@@ -92,7 +92,7 @@ function LoginPage() {
     const destination = from?.pathname
       ? `${from.pathname}${from.search ?? ''}${from.hash ?? ''}`
       : '/home'
-    navigate(destination, { replace: true })
+    window.location.replace(destination)
   }
   const navigateAfterLoginEffect = useEffectEvent(() => navigateAfterLogin())
   const handleGoogleCredential = useEffectEvent(async (credential: string) => {

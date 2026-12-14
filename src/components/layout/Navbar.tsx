@@ -3,6 +3,7 @@ import { ChevronDown, CircleHelp, History, LogOut, Settings, ShoppingCart } from
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { changeAppLanguage } from '../../i18n'
 import logo from '../../assets/logo/unit bisnis/sport.webp'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import { useAuth } from '../../hooks/useAuth'
@@ -169,7 +170,7 @@ function Navbar({
   }, [isMobile])
 
   const handleSelectLang = (lang: Language) => {
-    void i18n.changeLanguage(lang.code === 'ENG' ? 'en' : 'id')
+    void changeAppLanguage(lang.code === 'ENG' ? 'en' : 'id')
     setIsLangOpen(false)
   }
 

@@ -215,6 +215,22 @@ Pengukuran load adalah waktu `loadEventEnd` per tab, dibuka paralel dalam satu b
 
 Dalam dua putaran masing-masing 30 navigasi SPA, heap naik 2,08 MiB pada putaran pertama dan 0,53 MiB pada putaran kedua. Ini memberi indikasi kenaikan yang melambat, tetapi belum cukup untuk menyatakan tidak ada memory leak; perlu pengukuran berulang dengan snapshot heap dan kondisi browser yang terkontrol.
 
+### 2.8 Volume, Scalability, dan Stress Test API 14 Desember 2026
+
+Benchmark baru dijalankan secara read-only ke API lokal `http://127.0.0.1:3000/api/v1` pada Next.js **development**, MySQL `obc_dev`, endpoint `GET /sports/resources`. Tahapan berisi 50, 100, 300, 500, dan 1.000 request dengan concurrency 5, 10, 15, 20, dan 25. Batas lulus yang dipakai: semua respons HTTP 200, p95 maksimal 1.000 ms, serta health check setelah beban maksimal 500 ms. Tidak ada booking/invoice yang dibuat atau dihapus.
+
+| Request | Concurrency | HTTP 200 | RPS | Avg (ms) | p50 (ms) | p95 (ms) | Maks (ms) | Hasil |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| 50 | 5 | 50/50 | 7,75 | 637 | 558 | 1.161 | 1.174 | ⚠️ p95 di atas target |
+| 100 | 10 | 100/100 | 15,61 | 616 | 631 | 717 | 812 | ✅ Lulus |
+| 300 | 15 | 300/300 | 18,44 | 805 | 723 | 1.301 | 2.896 | ⚠️ p95 di atas target |
+| 500 | 20 | 500/500 | 23,44 | 843 | 780 | 1.210 | 1.942 | ⚠️ p95 di atas target |
+| 1.000 | 25 | 1.000/1.000 | 19,02 | 1.308 | 1.090 | 2.459 | 3.758 | ⚠️ p95 di atas target |
+
+Semua request mendapat HTTP 200; tidak ada 429 atau 5xx. Health check tepat setelah tahap 1.000 request memerlukan 5.795 ms, melewati ambang pemulihan. Tiga probe baseline sesudah beban selesai kembali 200 dalam 149–188 ms, menandakan perlambatan sementara saat beban, bukan kegagalan menetap. Kesimpulan saat ini **WARNING, belum memenuhi target latensi untuk skala 50/300/500/1.000**; pengujian ini tidak membuktikan kapasitas produksi karena API berjalan dalam mode development.
+
+Endpoint katalog saat pengujian hanya mengembalikan 6 fasilitas (sekitar 4,8 KB per respons). Angka 50–1.000 di atas adalah **jumlah request**, bukan jumlah record database. Pengujian 50–1.000 record membutuhkan fixture dataset terisolasi; data produksi/development tidak diubah untuk benchmark ini. Runner yang dapat diulang: `npm run test:performance:volume` dari direktori `sport-obc`; runner menolak target non-loopback.
+
 ---
 
 ## 3. Perubahan yang Dilakukan
