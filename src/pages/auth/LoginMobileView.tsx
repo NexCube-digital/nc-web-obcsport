@@ -1,9 +1,8 @@
-import type { FormEventHandler, RefObject } from 'react'
+import type { FormEventHandler, RefCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Eye, EyeOff, House } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import logo from '../../assets/logo/unit bisnis/sport.webp'
-import ScrollReveal from '../../components/animation/ScrollReveal'
 
 function GoogleIcon() {
   return (
@@ -27,7 +26,9 @@ type LoginMobileViewProps = {
   onTogglePassword: () => void
   onRememberMeChange: (rememberMe: boolean) => void
   onSubmit: FormEventHandler<HTMLFormElement>
-  googleButtonRef: RefObject<HTMLDivElement | null>
+  onGoogleClick: () => void
+  isGoogleReady: boolean
+  googleButtonRef: RefCallback<HTMLDivElement>
 }
 
 function LoginMobileView({
@@ -41,14 +42,15 @@ function LoginMobileView({
   onTogglePassword,
   onRememberMeChange,
   onSubmit,
+  onGoogleClick,
+  isGoogleReady,
   googleButtonRef,
 }: LoginMobileViewProps) {
   const { t } = useTranslation()
   const PasswordIcon = showPassword ? EyeOff : Eye
 
   return (
-    <ScrollReveal className="h-[100dvh]">
-      <div className="relative flex h-full flex-col justify-center overflow-hidden bg-[#FDFCF7] px-6 py-[clamp(8px,2.5vh,40px)] font-heading text-[#343133]">
+    <div className="relative flex h-[100dvh] flex-col justify-center overflow-hidden bg-[#FDFCF7] px-6 py-[clamp(8px,2.5vh,40px)] font-heading text-[#343133]">
         <div className="-mt-6 flex justify-end">
           <Link to="/" aria-label={t('common.backToHome')} className="flex w-fit items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-[#404F14] transition-colors hover:bg-[#E8EDE3]">
             <House size={17} aria-hidden="true" />
@@ -144,13 +146,13 @@ function LoginMobileView({
         </div>
 
         <div className="relative mt-[clamp(8px,1.8vh,20px)] h-[clamp(40px,6.8vh,54px)] w-full">
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center gap-2 rounded-xl border border-[#D4D4D4] bg-white text-sm font-bold text-[#121212]">
+          <button type="button" onClick={onGoogleClick} disabled={isSubmitting} className="absolute inset-0 flex items-center justify-center gap-2 rounded-xl border border-[#D4D4D4] bg-white text-sm font-bold text-[#121212] disabled:cursor-not-allowed">
             <GoogleIcon />
             {t('auth.loginGoogle')}
-          </div>
+          </button>
           <div
             ref={googleButtonRef}
-            className="absolute inset-0 z-10 overflow-hidden rounded-xl opacity-0 [&>div]:h-full [&>div]:w-full [&>iframe]:h-full [&>iframe]:w-full"
+            className={`absolute inset-0 z-10 overflow-hidden rounded-xl opacity-0 [&>div]:h-full [&>div]:w-full [&>iframe]:h-full [&>iframe]:w-full ${isGoogleReady ? 'pointer-events-auto' : 'pointer-events-none'}`}
             aria-label={t('auth.loginGoogle')}
           />
         </div>
@@ -161,8 +163,7 @@ function LoginMobileView({
             {t('auth.registerNow')}
           </Link>
         </p>
-      </div>
-    </ScrollReveal>
+    </div>
   )
 }
 

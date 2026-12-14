@@ -5,7 +5,6 @@ import { toast } from 'sonner'
 import NavbarDashboard from '../../components/layout/Navbar'
 import DeferredSection from '../../components/layout/DeferredSection'
 import DeferredFooter from '../../components/layout/DeferredFooter'
-import { sportApi } from '../../services/api'
 import { useAuth } from '../../hooks/useAuth'
 import { getInitials } from '../../utils/formatters'
 
@@ -37,6 +36,7 @@ function ProfilePage() {
     let isMounted = true
     const loadProfile = async () => {
       try {
+        const { sportApi } = await import('../../services/api')
         const res = await sportApi.getProfile()
         const profile = res.data?.data || res.data
         if (isMounted && profile) {
@@ -59,6 +59,7 @@ function ProfilePage() {
   const handleSave = async () => {
     setIsSaving(true)
     try {
+      const { sportApi } = await import('../../services/api')
       await sportApi.updateProfile({
         name: fullName,
         username: username || undefined,

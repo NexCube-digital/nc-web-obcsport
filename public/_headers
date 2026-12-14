@@ -1,0 +1,7 @@
+/*
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'sha256-zn/nhxbOFjuwxp76M0HLnbc+OmwWUO3Q7foA+hKQPwo=' https://accounts.google.com https://accounts.google.com/gsi/ https://app.midtrans.com https://app.sandbox.midtrans.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https://*.obcgroup.id https://*.googleusercontent.com https://*.gstatic.com; font-src 'self' data: https://*.gstatic.com; connect-src 'self' https://*.obcgroup.id https://accounts.google.com https://accounts.google.com/gsi/ https://*.googleapis.com https://oauth2.googleapis.com https://api.midtrans.com https://api.sandbox.midtrans.com; frame-src https://accounts.google.com https://accounts.google.com/gsi/ https://app.midtrans.com https://app.sandbox.midtrans.com
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains

@@ -1,37 +1,58 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
-import id from './locales/id.json'
+import idAuth from './locales/id-auth.json'
+
+const AUTH_PATHS = new Set(['/login', '/register', '/verify-email', '/forgot-password', '/reset-password'])
+const isAuthRoute = AUTH_PATHS.has(window.location.pathname)
+const i18nOptions = {
+  supportedLngs: ['id', 'en'],
+  fallbackLng: 'id',
+  load: 'languageOnly' as const,
+  interpolation: { escapeValue: false },
+  detection: {
+    order: ['localStorage' as const],
+    lookupLocalStorage: 'lang',
+    caches: ['localStorage' as const],
+  },
+}
 
 i18n
   .use(LanguageDetector)
   .use(initReactI18next)
-  .init({
+
+async function initializeI18n() {
+  const id = isAuthRoute ? idAuth : (await import('./locales/id.json')).default
+
+  await i18n.init({
     resources: {
       id: { translation: id },
     },
-    supportedLngs: ['id', 'en'],
-    fallbackLng: 'id',
-    load: 'languageOnly',
-    interpolation: { escapeValue: false },
-    detection: {
-      order: ['localStorage'],
-      lookupLocalStorage: 'lang',
-      caches: ['localStorage'],
-    },
+    ...i18nOptions,
   })
 
-i18n.on('languageChanged', (language) => {
-  document.documentElement.lang = language
-})
+  i18n.on('languageChanged', (language) => {
+    document.documentElement.lang = language
+  })
 
-document.documentElement.lang = i18n.resolvedLanguage ?? i18n.language
+  document.documentElement.lang = i18n.resolvedLanguage ?? i18n.language
 
-if (i18n.resolvedLanguage === 'en' || i18n.language?.startsWith('en')) {
-  void import('./locales/en.json').then(({ default: en }) => {
+  if (i18n.resolvedLanguage === 'en' || i18n.language?.startsWith('en')) {
+    const { default: en } = await import('./locales/en.json')
     i18n.addResourceBundle('en', 'translation', en, true, true)
-    void i18n.changeLanguage('en')
-  })
+    await i18n.changeLanguage('en')
+  }
 }
+
+export const i18nReady = initializeI18n().catch(async (error: unknown) => {
+  console.error('Gagal memuat locale utama; menggunakan fallback auth.', error)
+  if (!i18n.isInitialized) {
+    await i18n.init({
+      resources: { id: { translation: idAuth } },
+      ...i18nOptions,
+    })
+    document.documentElement.lang = 'id'
+  }
+})
 
 export default i18n

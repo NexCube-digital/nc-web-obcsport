@@ -5,6 +5,7 @@ import { ArrowLeft, CircleCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import loginIllustration from '../../assets/images/login.webp'
 import logo from '../../assets/logo/unit bisnis/sport.webp'
+import { getApiErrorMessage } from '../../services/apiService'
 import { forgotPasswordCustomer } from '../../services/authService'
 
 function ForgetPassword() {
@@ -25,9 +26,8 @@ function ForgetPassword() {
 			await forgotPasswordCustomer(email.trim())
 			setIsSubmitted(true)
 			toast.success(t('recovery.success'))
-		} catch (err: any) {
-			const msg = err.response?.data?.error?.message || err.message || t('recovery.failed')
-			toast.error(msg)
+		} catch (error: unknown) {
+			toast.error(getApiErrorMessage(error, t('recovery.failed')))
 		} finally {
 			setIsLoading(false)
 		}

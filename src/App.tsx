@@ -1,5 +1,5 @@
-import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
-import { Route, Routes, useNavigate } from 'react-router-dom'
+import { Component, lazy, Suspense, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 
 const Toaster = lazy(() => import('sonner').then((module) => ({ default: module.Toaster })))
 import { useTranslation } from 'react-i18next'
@@ -30,8 +30,17 @@ function NotFoundRoute() {
 
 function App() {
   const { t } = useTranslation()
+  const location = useLocation()
   const [isOnline, setIsOnline] = useState(() => navigator.onLine)
   const [isToasterEnabled, setIsToasterEnabled] = useState(false)
+
+  useLayoutEffect(() => {
+    window.history.scrollRestoration = 'manual'
+  }, [])
+
+  useLayoutEffect(() => {
+    window.scrollTo({ left: 0, top: 0, behavior: 'instant' })
+  }, [location.pathname, location.search])
 
   useEffect(() => {
     const handleOnline = () => setIsOnline(true)

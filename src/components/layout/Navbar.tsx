@@ -9,12 +9,12 @@ import { useAuth } from '../../hooks/useAuth'
 import { logoutCustomer } from '../../services/authService'
 import { getImageUrl } from '../../utils/imageUrl'
 import { cartService, removeBackendCartItem, syncBackendCart } from '../../services/cart'
-import NotificationDropdown from './NotificationDropdown'
 import { timeToMinutes } from '../../utils/orders/checkoutDateUtils'
 import { getInitials } from '../../utils/formatters'
 
 const CartModal = lazy(() => import('../ui/CartModal'))
 const MobileHeader = lazy(() => import('./MobileHeader'))
+const NotificationDropdown = lazy(() => import('./NotificationDropdown'))
 
 /* -------------------------------------------------------------------------
    Tipe data
@@ -160,11 +160,13 @@ function Navbar({
 
   useEffect(() => {
     const unsubscribe = cartService.subscribe(() => setCartItems(cartService.getItems()))
-    syncBackendCart()
-      .then(setCartItems)
-      .catch(() => setCartItems(cartService.getItems()))
+    if (!isMobile) {
+      syncBackendCart()
+        .then(setCartItems)
+        .catch(() => setCartItems(cartService.getItems()))
+    }
     return unsubscribe
-  }, [])
+  }, [isMobile])
 
   const handleSelectLang = (lang: Language) => {
     void i18n.changeLanguage(lang.code === 'ENG' ? 'en' : 'id')
@@ -248,7 +250,9 @@ function Navbar({
             }`}
           >
             {/* Ikon notifikasi */}
-            <NotificationDropdown />
+            <Suspense fallback={null}>
+              <NotificationDropdown />
+            </Suspense>
 
             {(showDesktopNavigation || showCart) && (
               <button

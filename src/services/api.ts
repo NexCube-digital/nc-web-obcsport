@@ -1,5 +1,5 @@
 import axios, { type AxiosInstance } from 'axios';
-import { saveUser, clearUser } from '../utils/auth';
+import { getStoredAccessToken, saveUser, clearUser } from '../utils/auth';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
@@ -8,7 +8,7 @@ class SportApiClient {
   private token: string | null = null;
 
   constructor() {
-    this.token = typeof window !== 'undefined' ? (localStorage.getItem('obc_access_token') || localStorage.getItem('token')) : null;
+    this.token = typeof window !== 'undefined' ? (getStoredAccessToken() || localStorage.getItem('obc_access_token') || localStorage.getItem('token')) : null;
 
     this.client = axios.create({
       baseURL: API_BASE_URL,
@@ -49,7 +49,7 @@ class SportApiClient {
 
   public getToken(): string | null {
     if (!this.token && typeof window !== 'undefined') {
-      this.token = localStorage.getItem('obc_access_token') || localStorage.getItem('token');
+      this.token = getStoredAccessToken() || localStorage.getItem('obc_access_token') || localStorage.getItem('token');
     }
     return this.token;
   }

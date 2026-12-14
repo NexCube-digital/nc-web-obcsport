@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 interface PhotoCropModalProps {
   file: File
+  previewSrc: string
   onCancel: () => void
   onApply: (blob: Blob) => void
 }
@@ -27,26 +28,19 @@ function calcViewSize(): number {
   return Math.round(Math.max(160, Math.min(300, byWidth, byHeight)))
 }
 
-function PhotoCropModal({ file, onCancel, onApply }: PhotoCropModalProps) {
+function PhotoCropModal({ file, previewSrc, onCancel, onApply }: PhotoCropModalProps) {
   const { t } = useTranslation()
   const overlayRef = useRef<HTMLDivElement>(null)
   const imgRef = useRef<HTMLImageElement>(null)
   const dragRef = useRef<{ startX: number; startY: number; originX: number; originY: number } | null>(null)
 
-  const [src, setSrc] = useState('')
+  const src = previewSrc
   const [natural, setNatural] = useState({ w: 0, h: 0 })
   const [zoom, setZoom] = useState(MIN_ZOOM)
   // Posisi disimpan sebagai pecahan dari ukuran area, supaya tetap pas saat layar diputar / diubah ukurannya
   const [offsetRatio, setOffsetRatio] = useState({ x: 0, y: 0 })
   const [isDragging, setIsDragging] = useState(false)
   const [viewSize, setViewSize] = useState(() => calcViewSize())
-
-  // Buat URL sementara dari file, bersihkan saat modal ditutup
-  useEffect(() => {
-    const url = URL.createObjectURL(file)
-    setSrc(url)
-    return () => URL.revokeObjectURL(url)
-  }, [file])
 
   // Tutup modal dengan Escape, kunci scroll halaman, dan sesuaikan ukuran saat layar berubah
   useEffect(() => {

@@ -41,7 +41,7 @@ function loadProfileOnce(token: string): Promise<CustomerProfileData | null> {
   return request
 }
 
-export function useAuth() {
+export function useAuth({ loadProfile = true }: { loadProfile?: boolean } = {}) {
   const [user, setUser] = useState<AuthUser | null>(() => getStoredUser())
   const token = getStoredAccessToken()
 
@@ -71,33 +71,49 @@ export function useAuth() {
 
   // Fetch avatar once per token, shared by every component using this hook.
   useEffect(() => {
-    if (!token || !user || user.avatarUrl) return
+    if (!loadProfile || !token || !user || user.avatarUrl) return
     let active = true
+    let idleId: number | undefined
+    let timeoutId: number | undefined
 
-    loadProfileOnce(token).then((profile) => {
-      if (!active || !profile || getStoredAccessToken() !== token) return
+    const fetchProfile = () => {
+      void loadProfileOnce(token).then((profile) => {
+        if (!active || !profile || getStoredAccessToken() !== token) return
 
-      const currentUser = getStoredUser() ?? user
-      const updatedUser: AuthUser = {
-        id: currentUser.id || profile.id,
-        name: profile.name || currentUser.name,
-        email: profile.email || currentUser.email,
-        avatarUrl: profile.avatarUrl ?? undefined,
+        const currentUser = getStoredUser() ?? user
+        const updatedUser: AuthUser = {
+          id: currentUser.id || profile.id,
+          name: profile.name || currentUser.name,
+          email: profile.email || currentUser.email,
+          avatarUrl: profile.avatarUrl ?? undefined,
+        }
+        setUser(updatedUser)
+
+        if (
+          currentUser.id !== updatedUser.id ||
+          currentUser.name !== updatedUser.name ||
+          currentUser.email !== updatedUser.email ||
+          currentUser.avatarUrl !== updatedUser.avatarUrl
+        ) {
+          saveUser(updatedUser)
+        }
+      })
+    }
+
+    if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(fetchProfile, { timeout: 1200 })
+    } else {
+      timeoutId = window.setTimeout(fetchProfile, 1200)
+    }
+
+    return () => {
+      active = false
+      if (idleId !== undefined && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId)
       }
-      setUser(updatedUser)
-
-      if (
-        currentUser.id !== updatedUser.id ||
-        currentUser.name !== updatedUser.name ||
-        currentUser.email !== updatedUser.email ||
-        currentUser.avatarUrl !== updatedUser.avatarUrl
-      ) {
-        saveUser(updatedUser)
-      }
-    })
-
-    return () => { active = false }
-  }, [token, user?.email, user?.avatarUrl])
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId)
+    }
+  }, [loadProfile, token, user?.email, user?.avatarUrl])
 
   const isLoggedIn = Boolean(user) || Boolean(token)
 

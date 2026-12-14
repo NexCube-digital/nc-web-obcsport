@@ -107,11 +107,6 @@ const headingClass =
 const linkClass =
 	"font-['Montserrat'] text-[clamp(11px,1.7svh,13px)] font-medium leading-[clamp(14px,2.2svh,16px)] tracking-[0px] text-white! transition-colors hover:text-[#CDF178]! md:text-[13px] md:leading-5 lg:text-[12px] lg:leading-4"
 
-/*
- * Jarak antar daftar tautan di mobile dibuat fleksibel mengikuti tinggi layar (svh),
- * jadi di HP pendek jaraknya rapat dan di HP tinggi lebih lega.
- * Di tablet (md) jarak dibuat tetap, di desktop (lg) kembali ke nilai asli.
- */
 const listClass =
 	"mt-[clamp(4px,calc(1.4svh_-_1px),16px)] flex flex-col gap-[clamp(3px,calc(1.6svh_-_4px),14px)] font-['Montserrat'] text-[clamp(11px,1.7svh,13px)] font-medium leading-[clamp(14px,2.2svh,16px)] tracking-[0px] text-white md:mt-4 md:gap-3 md:text-[13px] md:leading-5 lg:mt-[15px] lg:gap-[15px] lg:text-[12px] lg:leading-4"
 
@@ -180,12 +175,7 @@ function Footer() {
 				<div aria-hidden="true" className="absolute inset-0 z-[1] bg-[rgba(1,38,3,0.84)]" />
 				{/* ===== Konten utama ===== */}
 				<div className="relative z-10 mx-auto flex w-full max-w-[1246px] flex-1 flex-col justify-center px-4 pb-[clamp(2px,1svh,16px)] pt-[clamp(10px,2.8svh,26px)] md:flex-none md:px-8 md:pb-2 md:pt-12 lg:block lg:px-12 lg:pb-0 lg:pt-[60px]">
-					{/*
-					 * Grid:
-					 * - Mobile  : 2 kolom
-					 * - Tablet  : 3 kolom (Perusahaan | Unit Bisnis | Hubungi Kami), logo di baris sendiri
-					 * - Desktop : 4 kolom
-					 */}
+
 					<div className="grid grid-cols-2 gap-x-4 gap-y-[clamp(6px,calc(2.4svh_-_6px),32px)] md:grid-cols-[1fr_1fr_1.5fr] md:gap-x-6 md:gap-y-8 lg:grid-cols-[1.3fr_0.9fr_1fr_1.1fr] lg:gap-8 xl:gap-12">
 						{/* Logo + sosmed (tablet: satu baris penuh, logo kiri & sosmed kanan) */}
 						<div className="relative order-1 col-span-2 flex w-full flex-col items-center md:order-none md:col-span-3 md:flex-row md:justify-between md:gap-4 lg:col-span-1 lg:flex-col lg:items-start lg:justify-start lg:gap-3 [@media(max-width:1023px)_and_(max-height:640px)]:flex-row [@media(max-width:1023px)_and_(max-height:640px)]:justify-between [@media(max-width:1023px)_and_(max-height:640px)]:gap-2">
@@ -198,6 +188,8 @@ function Footer() {
 								<img
 									src={logo}
 									alt="OBC"
+									width={540}
+									height={360}
 									className="h-[clamp(56px,12.5svh,140px)] w-auto max-w-full origin-center scale-[1.8] object-contain object-center md:h-full md:w-auto md:origin-left md:scale-[1.25] md:object-left lg:-translate-x-9 [@media(max-width:1023px)_and_(max-height:640px)]:h-[clamp(80px,15svh,110px)] [@media(max-width:1023px)_and_(max-height:640px)]:scale-[1.3]"
 								/>
 							</Link>
@@ -340,8 +332,6 @@ function Footer() {
 				</div>
 
 				{/* ===== Teks besar "OBC GROUP" (memudar ke bawah) ===== */}
-				{/* Disembunyikan di layar sangat pendek (tinggi ≤ 640px) karena hanya dekorasi.
-				    Di tablet ukurannya ikut lebar layar (vw) supaya proporsional di 768–1023px. */}
 				<div className="relative z-10 mx-auto mt-1 flex h-[clamp(36px,calc(7svh_-_6px),64px)] w-full max-w-[1246px] shrink-0 justify-center overflow-hidden md:mt-4 md:h-[clamp(80px,11vw,110px)] lg:mt-[36px] lg:h-[110px] [@media(max-width:1023px)_and_(max-height:640px)]:hidden">
 					<span
 						aria-hidden="true"
@@ -357,7 +347,6 @@ function Footer() {
 				{/* ===== Bar bawah ===== */}
 				<div className="relative z-10 shrink-0 lg:border-t lg:border-white/10">
 					<div className="mx-auto flex w-full max-w-[1246px] flex-col items-center gap-1 px-4 pb-[clamp(6px,1.8svh,20px)] pt-1 text-center font-['Montserrat'] text-[11px] font-normal leading-4 tracking-[0px] text-white md:gap-1.5 md:px-6 md:pb-5 md:pt-2 md:text-[12px] lg:h-[70px] lg:min-h-[70px] lg:flex-row lg:justify-between lg:gap-4 lg:px-10 lg:py-5 lg:text-left xl:px-12">
-						{/* Mobile/tablet: teks hak cipta diringkas, tanpa pilihan bahasa */}
 						<p className="lg:hidden">© {new Date().getFullYear()} OBC Group. {t('footer.rights')}</p>
 						<p className="lg:hidden">
 							{t('footer.developedBy')} <NexcubeLink />

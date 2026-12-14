@@ -11,6 +11,7 @@ import { getBookings } from '../../services/bookingService'
 import { getApiErrorMessage } from '../../services/apiService'
 import { getMyMemberships } from '../../services/membershipService'
 import { useAuth } from '../../hooks/useAuth'
+import { useIsMobile } from '../../hooks/useIsMobile'
 import { queryKeys } from '../../utils/queryKeys'
 import HistoryFilters from './history/HistoryFilters'
 import MobileTransactionList from './history/MobileTransactionList'
@@ -30,6 +31,7 @@ function HistoryPage() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const { user, isLoggedIn } = useAuth()
+  const isMobile = useIsMobile()
   const customerKey = user?.id ?? user?.email ?? 'anonymous'
   const locale = i18n.resolvedLanguage?.startsWith('en') ? 'en-US' : 'id-ID'
   const [activeFilter, setActiveFilter] = useState<FilterType>('all')
@@ -153,13 +155,8 @@ function HistoryPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-white font-body text-[#343133]">
-      <div className="hidden shrink-0 md:block">
-        <NavbarDashboard />
-      </div>
-
-      <div className="md:hidden">
-        <MobileHeader variant="title" title={t('common.transactionHistory')} />
-      </div>
+      {!isMobile && <NavbarDashboard />}
+      {isMobile && <MobileHeader variant="title" title={t('common.transactionHistory')} />}
 
       {isLoading && <p role="status" className="mx-auto mt-6 text-sm text-[#6F6B6E]">{t('history.loading')}</p>}
       {hasNoTransactions && <EmptyHistoryState locale={locale} onNavigate={navigate} />}
@@ -179,6 +176,7 @@ function HistoryPage() {
         <MobileTransactionList
           transactions={currentMobileTransactions}
           hasNoTransactions={hasNoMobileTransactions}
+          isLoading={isLoading}
           onDetail={handleDetail}
         />
         <DesktopTransactionTable

@@ -10,11 +10,18 @@ import {
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import logo from "../../assets/logo/unit bisnis/sport.webp";
-import { getApiErrorMessage } from "../../services/apiService";
-import {
-  resendCustomerVerification,
-  verifyCustomerEmail,
-} from "../../services/authService";
+
+function getApiErrorMessage(error: unknown, fallback: string): string {
+  if (!error || typeof error !== "object") return fallback;
+  const response = "response" in error ? error.response : undefined;
+  if (!response || typeof response !== "object" || !("data" in response)) return fallback;
+  const data = response.data;
+  if (!data || typeof data !== "object") return fallback;
+  if ("details" in data && Array.isArray(data.details) && data.details[0]?.message) {
+    return data.details[0].message;
+  }
+  return "message" in data && typeof data.message === "string" ? data.message : fallback;
+}
 
 function VerifyEmail() {
   const { t } = useTranslation();
@@ -30,7 +37,8 @@ function VerifyEmail() {
   useEffect(() => {
     if (!token) return;
     let active = true;
-    verifyCustomerEmail(token)
+    void import("../../services/authService")
+      .then(({ verifyCustomerEmail }) => verifyCustomerEmail(token))
       .then((result) => {
         if (!active) return;
         setStatus("success");
@@ -54,6 +62,7 @@ function VerifyEmail() {
     }
     setIsResending(true);
     try {
+      const { resendCustomerVerification } = await import("../../services/authService");
       const result = await resendCustomerVerification(email.trim());
       toast.success(result.message || t("verifyEmail.resent"));
     } catch (error) {

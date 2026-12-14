@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { CalendarDays, Home, LayoutDashboard, LogIn, UserPlus } from 'lucide-react'
 import logo from '../../assets/logo/unit bisnis/sport.webp'
-import { useAuth } from '../../hooks/useAuth'
+import { getStoredAccessToken, getStoredUser } from '../../utils/auth'
 
 /* -------------------------------------------------------------------------
    Tipe data
@@ -22,7 +22,7 @@ const LANGUAGES: Language[] = [
 ]
 
 function NavbarLanding() {
-  const { isLoggedIn } = useAuth()
+  const isLoggedIn = Boolean(getStoredUser()) || Boolean(getStoredAccessToken())
   const { t, i18n } = useTranslation()
   const location = useLocation()
   // State bahasa aktif dan dropdown

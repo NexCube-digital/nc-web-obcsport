@@ -1,12 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { CircleCheck, Eye, EyeOff, House, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import ScrollReveal from '../../components/animation/ScrollReveal'
-import { getApiErrorMessage } from '../../services/apiService'
-import { registerCustomer, loginGoogleCustomer } from '../../services/authService'
 import { loadGoogleIdentity } from '../../utils/googleIdentity'
 import RegisterMobileView from './RegisterMobileView'
 
@@ -27,6 +25,18 @@ const INPUT_CLASS =
   'w-full rounded-lg border border-[#D4D4D4] bg-[#FDFCF7] px-3 py-[clamp(6px,1.1vh,10px)] text-sm placeholder:text-[#343133] focus:outline-none focus:border-[#404F14]'
 const LABEL_CLASS = 'mb-[clamp(2px,0.4vh,4px)] block text-xs font-heading font-bold text-[#343133]'
 
+function getApiErrorMessage(error: unknown, fallback: string): string {
+  if (!error || typeof error !== 'object') return fallback
+  const response = 'response' in error ? error.response : undefined
+  if (!response || typeof response !== 'object' || !('data' in response)) return fallback
+  const data = response.data
+  if (!data || typeof data !== 'object') return fallback
+  if ('details' in data && Array.isArray(data.details) && data.details[0]?.message) {
+    return data.details[0].message
+  }
+  return 'message' in data && typeof data.message === 'string' ? data.message : fallback
+}
+
 function Register() {
   const { t } = useTranslation()
   const benefits = t('register.benefits', { returnObjects: true }) as string[]
@@ -43,7 +53,9 @@ function Register() {
   const [hasReadPolicy, setHasReadPolicy] = useState(false)
   const [policyAccepted, setPolicyAccepted] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isGoogleReady, setIsGoogleReady] = useState(false)
   const policyContentRef = useRef<HTMLDivElement>(null)
+  const [googleButtonElement, setGoogleButtonElement] = useState<HTMLDivElement | null>(null)
   const navigate = useNavigate()
   const isMobile = useIsMobile()
 
@@ -110,6 +122,7 @@ function Register() {
 
     setIsSubmitting(true)
     try {
+      const { registerCustomer } = await import('../../services/authService')
       const result = await registerCustomer({
         name: fullName.trim(),
         email: email.trim(),
@@ -133,48 +146,76 @@ function Register() {
   void submitRegistration(e, false, true)
   }
 
-  const handleGoogleLogin = async () => {
-  if (!policyAccepted) {
-    openPolicyModal()
-    return
-  }
+  const handleGoogleLogin = () => {
+    if (!policyAccepted) {
+      openPolicyModal()
+      return
+    }
 
     const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || ''
     if (!clientId) {
       toast.info(t('auth.googleClientMissing'))
       return
     }
-
-    try {
-      await loadGoogleIdentity()
-    } catch {
-      toast.info(t('auth.googleLoading'))
-      return
-    }
-
-    const googleIdentity = window.google?.accounts?.id
-    if (googleIdentity) {
-
-      googleIdentity.initialize({
-        client_id: clientId,
-        callback: async (response) => {
-          setIsSubmitting(true)
-          try {
-            await loginGoogleCustomer(response.credential)
-            toast.success(t('register.googleSuccess'))
-            navigate('/home', { replace: true })
-          } catch (error: unknown) {
-            toast.error(getApiErrorMessage(error, t('register.googleFailed')))
-          } finally {
-            setIsSubmitting(false)
-          }
-        },
-      })
-      googleIdentity.prompt()
-    } else {
+    if (!isGoogleReady) {
       toast.info(t('auth.googleLoading'))
     }
   }
+
+  const navigateAfterGoogle = useEffectEvent(() => {
+    navigate('/home', { replace: true })
+  })
+  const handleGoogleCredential = useEffectEvent(async (credential: string) => {
+    setIsSubmitting(true)
+    try {
+      const { loginGoogleCustomer } = await import('../../services/authService')
+      await loginGoogleCustomer(credential)
+      toast.success(t('register.googleSuccess'))
+      navigateAfterGoogle()
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, t('register.googleFailed')))
+    } finally {
+      setIsSubmitting(false)
+    }
+  })
+
+  useEffect(() => {
+    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || ''
+    const container = googleButtonElement
+    if (!clientId || !container) return
+
+    let active = true
+    void loadGoogleIdentity()
+      .then(() => {
+        if (!active) return
+        const googleIdentity = window.google?.accounts?.id
+        if (!googleIdentity) return
+
+        googleIdentity.initialize({
+          client_id: clientId,
+          callback: (response) => {
+            void handleGoogleCredential(response.credential)
+          },
+        })
+
+        container.replaceChildren()
+        googleIdentity.renderButton(container, {
+          type: 'standard',
+          theme: 'outline',
+          size: 'large',
+          text: 'signup_with',
+          shape: 'rectangular',
+          width: Math.min(Math.max(container.clientWidth || 300, 280), 400),
+        })
+        const buttonFrame = container.querySelector('iframe')
+        buttonFrame?.addEventListener('load', () => {
+          if (active) setIsGoogleReady(true)
+        }, { once: true })
+      })
+      .catch(() => undefined)
+
+    return () => { active = false }
+  }, [googleButtonElement])
 
   return (
     <>
@@ -197,6 +238,9 @@ function Register() {
           onAgreementChange={handleAgreementChange}
           onSubmit={handleSubmitMobile}
           onGoogleLogin={handleGoogleLogin}
+          googleButtonRef={setGoogleButtonElement}
+          policyAccepted={policyAccepted}
+          isGoogleReady={isGoogleReady}
         />
       )}
 
@@ -368,14 +412,21 @@ function Register() {
 
                   <p className="mt-2 text-center text-xs text-[#343133]">{t('register.or')}</p>
 
-                  <button
-                    type="button"
-                    onClick={handleGoogleLogin}
-                    className="mx-auto mt-2 flex w-full max-w-[280px] items-center justify-center gap-2 rounded-md border border-[#D4D4D4] bg-white py-1.5 font-heading text-xs font-bold text-[#121212] hover:bg-[#FDFCF7] transition-colors cursor-pointer"
-                  >
-                    <GoogleIcon />
-                    {t('register.registerGoogle')}
-                  </button>
+                  <div className="relative mx-auto mt-2 h-[clamp(36px,5vh,48px)] w-full max-w-[280px]">
+                    <button
+                      type="button"
+                      onClick={handleGoogleLogin}
+                      className="flex h-full w-full items-center justify-center gap-2 rounded-md border border-[#D4D4D4] bg-white font-heading text-xs font-bold text-[#121212] hover:bg-[#FDFCF7] transition-colors cursor-pointer"
+                    >
+                      <GoogleIcon />
+                      {t('register.registerGoogle')}
+                    </button>
+                    <div
+                      ref={setGoogleButtonElement}
+                      className={`absolute inset-0 z-10 overflow-hidden rounded-md opacity-0 [&>div]:h-full [&>div]:w-full [&>iframe]:h-full [&>iframe]:w-full ${policyAccepted && isGoogleReady ? 'pointer-events-auto' : 'pointer-events-none'}`}
+                      aria-label={t('register.registerGoogle')}
+                    />
+                  </div>
                 </div>
               </ScrollReveal>
             </section>

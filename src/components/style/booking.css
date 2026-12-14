@@ -1,0 +1,7 @@
+@import "./index.css";
+@import "tailwindcss" source(none);
+
+@source "../../pages/landing/booking";
+@source "../layout/LandingNavbar.tsx";
+@source "../layout/Footer.tsx";
+@source "../animation";

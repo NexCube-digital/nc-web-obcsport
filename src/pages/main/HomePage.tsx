@@ -12,6 +12,7 @@ import { getSportsFacilities } from '../../services/facilityService'
 import { useAuth } from '../../hooks/useAuth'
 import type { SportsFacility } from '../../services/facilityService'
 import { getImageUrl } from '../../utils/imageUrl'
+import { useIsMobile } from '../../hooks/useIsMobile'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 
@@ -34,6 +35,7 @@ const AMENITY_ICONS: Record<string, 'toilet' | 'led' | 'foodcourt' | 'mushola' |
 function HomePage() {
   const { t } = useTranslation()
   const { user } = useAuth()
+  const isMobile = useIsMobile()
   const userName = user?.name ?? t('common.myAccount')
   const [searchQuery, setSearchQuery] = useState('')
   const [submittedSearch, setSubmittedSearch] = useState('')
@@ -43,11 +45,26 @@ function HomePage() {
   const [apiFacilities, setApiFacilities] = useState<FacilityCard[]>([])
   const [facilityLoadStatus, setFacilityLoadStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [facilityRetry, setFacilityRetry] = useState(0)
+  const [hasScrolled, setHasScrolled] = useState(() => typeof window !== 'undefined' && window.scrollY > 0)
   const navigate = useNavigate()
 
   useEffect(() => {
+    if (hasScrolled) return
+
+    const handleScroll = () => {
+      if (window.scrollY <= 0) return
+      setHasScrolled(true)
+      window.removeEventListener('scroll', handleScroll)
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [hasScrolled])
+
+  useEffect(() => {
+    if (isMobile && !hasScrolled) return
+
     let active = true
-    setFacilityLoadStatus('loading')
     getSportsFacilities()
       .then((resources) => {
         if (!active) return
@@ -61,7 +78,7 @@ function HomePage() {
       })
 
     return () => { active = false }
-  }, [facilityRetry, t])
+  }, [facilityRetry, hasScrolled, isMobile, t])
 
   useEffect(() => {
     if (!previewImage) return
@@ -130,26 +147,37 @@ function HomePage() {
           />
         </ScrollReveal>
 
-        <DeferredSection placeholderClassName="min-h-[164px] sm:min-h-[190px]">
+        <DeferredSection
+          className="min-h-[164px] sm:min-h-[190px]"
+          placeholderClassName="min-h-[164px] sm:min-h-[190px]"
+        >
           <Information />
         </DeferredSection>
 
-        <DeferredSection placeholderClassName="min-h-[160px] min-[360px]:min-h-[180px] min-[833px]:min-h-[190px]">
+        <DeferredSection
+          className="min-h-[260px] min-[833px]:min-h-[190px]"
+          placeholderClassName="min-h-[260px] min-[833px]:min-h-[190px]"
+        >
           <Event onPreviewImage={setPreviewImage} />
         </DeferredSection>
 
-        <Suspense fallback={<div aria-hidden="true" className="min-h-[680px] md:min-h-[1000px] lg:min-h-[720px]" />}>
-          <ScrollReveal>
-            <Court
-              submittedSearch={submittedSearch}
-              onPreviewImage={setPreviewImage}
-              onSelectFacility={setSelectedFacility}
-              facilities={apiFacilities}
-              loadStatus={facilityLoadStatus}
-              onRetry={() => setFacilityRetry((current) => current + 1)}
-            />
-          </ScrollReveal>
-        </Suspense>
+        <DeferredSection
+          startAfterScroll={isMobile}
+          className="min-h-[1213px] md:min-h-[1000px] lg:min-h-[720px]"
+          placeholderClassName="min-h-[1213px] md:min-h-[1000px] lg:min-h-[720px]"
+        >
+          <Court
+            submittedSearch={submittedSearch}
+            onPreviewImage={setPreviewImage}
+            onSelectFacility={setSelectedFacility}
+            facilities={apiFacilities}
+            loadStatus={facilityLoadStatus}
+            onRetry={() => {
+              setFacilityLoadStatus('loading')
+              setFacilityRetry((current) => current + 1)
+            }}
+          />
+        </DeferredSection>
       </main>
 
       <DeferredFooter />

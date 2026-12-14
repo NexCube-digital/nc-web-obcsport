@@ -5,7 +5,7 @@ const Footer = lazy(() => import('./Footer'))
 
 function DeferredFooter() {
   return (
-    <DeferredSection placeholderClassName="min-h-[180px]">
+    <DeferredSection startAfterScroll placeholderClassName="min-h-[min(100svh,820px)] md:min-h-[180px]">
       <Footer />
     </DeferredSection>
   )

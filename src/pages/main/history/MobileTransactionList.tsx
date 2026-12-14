@@ -5,17 +5,20 @@ import { MOBILE_STATUS_BADGE, type MobileTransaction, type Transaction } from '.
 type MobileTransactionListProps = {
   transactions: MobileTransaction[]
   hasNoTransactions: boolean
+  isLoading: boolean
   onDetail: (transaction: Pick<Transaction, 'id' | 'kind' | 'status' | 'paymentMethod'>) => void
 }
 
-function MobileTransactionList({ transactions, hasNoTransactions, onDetail }: MobileTransactionListProps) {
+function MobileTransactionList({ transactions, hasNoTransactions, isLoading, onDetail }: MobileTransactionListProps) {
   const { t } = useTranslation()
 
   return (
     <div className="md:hidden">
       <DeferredSection placeholderClassName="mt-4 min-h-[420px]">
-        {transactions.length > 0 ? (
-          <ul className="mt-4 space-y-4">
+        {isLoading ? (
+          <div aria-hidden="true" className="mt-4 min-h-[420px]" />
+        ) : transactions.length > 0 ? (
+          <ul className="mt-4 min-h-[420px] space-y-4">
             {transactions.map((transaction) => {
               const badge = MOBILE_STATUS_BADGE[transaction.status]
               return (

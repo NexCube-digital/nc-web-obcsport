@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState, type ChangeEvent } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Check } from 'lucide-react'
 import { toast } from 'sonner'
@@ -23,6 +23,11 @@ type ProfileSettingsSectionProps = {
   onPhotoPreviewChange: (photoPreview: string) => void
 }
 
+type CropSource = {
+  file: File
+  previewUrl: string
+}
+
 const MAX_PHOTO_SIZE = 1 * 1024 * 1024
 const ALLOWED_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/gif']
 
@@ -37,9 +42,16 @@ function ProfileSettingsSection({
 }: ProfileSettingsSectionProps) {
   const { t } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [cropSource, setCropSource] = useState<File | null>(null)
+  const [cropSource, setCropSource] = useState<CropSource | null>(null)
   const [photoError, setPhotoError] = useState('')
   const [isSaving, setIsSaving] = useState(false)
+
+  useEffect(() => {
+    const previewUrl = cropSource?.previewUrl
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl)
+    }
+  }, [cropSource])
 
   const handlePhotoChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
@@ -56,7 +68,7 @@ function ProfileSettingsSection({
     }
 
     setPhotoError('')
-    setCropSource(file)
+    setCropSource({ file, previewUrl: URL.createObjectURL(file) })
   }
 
   const handleCropApply = async (blob: Blob) => {
@@ -70,6 +82,10 @@ function ProfileSettingsSection({
     } catch (error) {
       toast.error(getAccountErrorMessage(error, t('account.uploadPhotoFailed')))
     }
+  }
+
+  const closeCropModal = () => {
+    setCropSource(null)
   }
 
   const handleSaveChanges = async () => {
@@ -169,7 +185,13 @@ function ProfileSettingsSection({
 
       {cropSource && (
         <Suspense fallback={null}>
-          <PhotoCropModal file={cropSource} onCancel={() => setCropSource(null)} onApply={handleCropApply} />
+          <PhotoCropModal
+            key={`${cropSource.file.name}:${cropSource.file.size}:${cropSource.file.lastModified}`}
+            file={cropSource.file}
+            previewSrc={cropSource.previewUrl}
+            onCancel={closeCropModal}
+            onApply={handleCropApply}
+          />
         </Suspense>
       )}
     </>

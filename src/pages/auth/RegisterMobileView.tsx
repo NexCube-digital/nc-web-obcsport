@@ -1,4 +1,4 @@
-import type { FormEventHandler } from 'react'
+import type { FormEventHandler, RefCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Eye, EyeOff, House } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -23,6 +23,9 @@ type RegisterMobileViewProps = {
   onAgreementChange: (agreed: boolean) => void
   onSubmit: FormEventHandler<HTMLFormElement>
   onGoogleLogin: () => void
+  googleButtonRef: RefCallback<HTMLDivElement>
+  policyAccepted: boolean
+  isGoogleReady: boolean
 }
 
 const INPUT_CLASS =
@@ -59,6 +62,9 @@ function RegisterMobileView({
   onAgreementChange,
   onSubmit,
   onGoogleLogin,
+  googleButtonRef,
+  policyAccepted,
+  isGoogleReady,
 }: RegisterMobileViewProps) {
   const { t } = useTranslation()
   const PasswordIcon = showPassword ? EyeOff : Eye
@@ -194,14 +200,21 @@ function RegisterMobileView({
           <span className="h-px flex-1 bg-[#D4D4D4]" />
         </div>
 
-        <button
-          type="button"
-          onClick={onGoogleLogin}
-          className="mt-3 flex h-[clamp(36px,6vh,48px)] w-full items-center justify-center gap-2 rounded-xl border border-[#D4D4D4] bg-white text-sm font-bold text-[#121212] active:bg-[#FDFCF7] transition-colors cursor-pointer"
-        >
-          <GoogleIcon />
-          {t('register.registerGoogle')}
-        </button>
+        <div className="relative mt-3 h-[clamp(36px,6vh,48px)] w-full">
+          <button
+            type="button"
+            onClick={onGoogleLogin}
+            className="flex h-full w-full items-center justify-center gap-2 rounded-xl border border-[#D4D4D4] bg-white text-sm font-bold text-[#121212] active:bg-[#FDFCF7] transition-colors cursor-pointer"
+          >
+            <GoogleIcon />
+            {t('register.registerGoogle')}
+          </button>
+          <div
+            ref={googleButtonRef}
+            className={`absolute inset-0 z-10 overflow-hidden rounded-xl opacity-0 [&>div]:h-full [&>div]:w-full [&>iframe]:h-full [&>iframe]:w-full ${policyAccepted && isGoogleReady ? 'pointer-events-auto' : 'pointer-events-none'}`}
+            aria-label={t('register.registerGoogle')}
+          />
+        </div>
 
         <p className="mt-4 text-center font-body text-sm text-[#343133]">
           {t('register.alreadyHaveAccount')}{' '}

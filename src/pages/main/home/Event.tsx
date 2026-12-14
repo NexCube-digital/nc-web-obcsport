@@ -45,7 +45,7 @@ function Event({ onPreviewImage }: EventProps) {
 			{isLoading ? (
 				<div className="-mx-3 mt-3 flex gap-3 overflow-hidden px-3 min-[833px]:mx-0 min-[833px]:grid min-[833px]:grid-cols-3 min-[833px]:px-0" aria-hidden="true">
 					{[0, 1, 2].map((item) => (
-						<div key={item} className="h-[132px] w-[min(260px,88%)] shrink-0 animate-pulse rounded-2xl bg-[#E8EDE3] min-[833px]:w-auto" />
+						<div key={item} className="h-[186px] w-[min(260px,88%)] shrink-0 animate-pulse rounded-2xl bg-[#E8EDE3] min-[833px]:h-[132px] min-[833px]:w-auto" />
 					))}
 				</div>
 			) : (
@@ -55,7 +55,7 @@ function Event({ onPreviewImage }: EventProps) {
 						return (
 							<div
 								key={promo.id}
-								className="relative flex w-[min(260px,88%)] min-w-[210px] shrink-0 snap-start items-center gap-2 rounded-2xl border border-[#E5E5E5] bg-white p-2.5 shadow-[0_2px_8px_rgba(0,0,0,0.04)] min-[360px]:gap-3 sm:p-3 min-[833px]:w-auto min-[833px]:min-w-0 min-[833px]:p-3.5"
+								className="relative flex min-h-[186px] w-[min(260px,88%)] min-w-[210px] shrink-0 snap-start items-center gap-2 rounded-2xl border border-[#E5E5E5] bg-white p-2.5 shadow-[0_2px_8px_rgba(0,0,0,0.04)] min-[360px]:gap-3 sm:p-3 min-[833px]:min-h-0 min-[833px]:w-auto min-[833px]:min-w-0 min-[833px]:p-3.5"
 							>
 								<div className="h-[88px] w-14 shrink-0 overflow-hidden rounded-lg bg-[#F2F4EF] min-[360px]:h-[110px] min-[360px]:w-[72px] min-[833px]:h-[120px] min-[833px]:w-20">
 									{imageUrl ? (

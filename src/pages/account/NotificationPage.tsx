@@ -6,6 +6,24 @@ import DeferredFooter from '../../components/layout/DeferredFooter'
 import { INITIAL_NOTIFICATIONS, type PromoNotification } from '../../data/notificationsData'
 import { sportApi } from '../../services/api'
 
+interface ApiNotification {
+  id: string
+  title: string
+  message?: string
+  body?: string
+  createdAt: string
+  isRead?: boolean
+  read?: boolean
+}
+
+function isApiNotification(value: unknown): value is ApiNotification {
+  if (!value || typeof value !== 'object') return false
+  const notification = value as Partial<ApiNotification>
+  return typeof notification.id === 'string'
+    && typeof notification.title === 'string'
+    && typeof notification.createdAt === 'string'
+}
+
 function NotificationPage() {
   const { t, i18n } = useTranslation()
   const [notifications, setNotifications] = useState<PromoNotification[]>(INITIAL_NOTIFICATIONS)
@@ -26,21 +44,21 @@ function NotificationPage() {
         }
 
         if (isMounted && notifRes.status === 'fulfilled') {
-          const apiNotifs = notifRes.value.data?.data || notifRes.value.data
+          const apiNotifs: unknown = notifRes.value.data?.data || notifRes.value.data
           if (Array.isArray(apiNotifs) && apiNotifs.length > 0) {
-            const mapped: PromoNotification[] = apiNotifs.map((n: any) => ({
-              id: n.id,
-              title: n.title,
-              description: n.message,
+            const mapped: PromoNotification[] = apiNotifs.filter(isApiNotification).map((notification) => ({
+              id: notification.id,
+              title: notification.title,
+              description: notification.message ?? notification.body ?? '',
               time: '',
-              createdAt: n.createdAt,
-              isUnread: !n.isRead,
+              createdAt: notification.createdAt,
+              isUnread: !(notification.isRead ?? notification.read ?? false),
             }))
             setNotifications(mapped)
           }
         }
-      } catch (err: any) {
-        console.error('Failed to load notifications:', err)
+      } catch (error: unknown) {
+        console.error('Failed to load notifications:', error)
       }
     }
     loadData()

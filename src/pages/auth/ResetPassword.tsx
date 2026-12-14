@@ -5,7 +5,6 @@ import { ArrowLeft, CircleCheck, Eye, EyeOff } from 'lucide-react'
 import { toast } from 'sonner'
 import loginIllustration from '../../assets/images/login.webp'
 import logo from '../../assets/logo/unit bisnis/sport.webp'
-import { resetPasswordCustomer } from '../../services/authService'
 
 function PasswordVisibilityIcon({ visible }: { visible: boolean }) {
   const Icon = visible ? EyeOff : Eye
@@ -54,6 +53,7 @@ function ResetPassword() {
 
     setIsLoading(true)
     try {
+      const { resetPasswordCustomer } = await import('../../services/authService')
       await resetPasswordCustomer(token, password)
       setIsSubmitted(true)
       toast.success(t('resetPassword.success'))
