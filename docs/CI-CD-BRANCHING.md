@@ -37,7 +37,70 @@ flowchart TD
 
 ---
 
-## 3. Konfigurasi GitHub Repository & Environments
+## 3. Arsitektur Posisi Repo, Akun FTP & Struktur Direktori cPanel
+
+> [!IMPORTANT]
+> **Apakah semua aplikasi harus di dalam `public_html/`? TIDAK.**  
+> Hanya domain utama **`obcgroup.co.id` (production)** yang berada di `/home/<user>/public_html/`. Subdomain **`sport`**, backend **`api`**, dan seluruh **`staging`** wajib ditempatkan **di luar `public_html/`** agar:
+> 1. File `.env` dan bundle backend tidak pernah terekspos langsung sebagai static file di web root `public_html/`.
+> 2. Sinkronisasi FTPS milik `nc-web-obccompro` di `public_html/` tidak akan pernah menghapus folder milik `sport`, `api`, atau `staging`.
+
+```mermaid
+flowchart LR
+    subgraph GH["GitHub Repositories (CI/CD)"]
+        R1["nc-web-obccompro"]
+        R2["nc-web-obcsport"]
+        R3["nc-api-obc-platform"]
+    end
+
+    subgraph FTP["2 Akun FTP cPanel (Pola 2)"]
+        FS["FTP deploy-staging (Root: /home/user/staging/)"]
+        FP["FTP deploy-prod (Root: /home/user/)"]
+    end
+
+    subgraph CP["Direktori cPanel & Domain Aktif"]
+        DS1["/home/user/staging/compro/ -> staging.obcgroup.co.id"]
+        DS2["/home/user/staging/sport/ -> staging-sport.obcgroup.co.id"]
+        DS3["/home/user/staging/api/ -> api-staging.obcgroup.co.id"]
+        DP1["/home/user/public_html/ -> obcgroup.co.id & www"]
+        DP2["/home/user/production/sport/ -> sport.obcgroup.co.id"]
+        DP3["/home/user/production/api/ -> api.obcgroup.co.id"]
+    end
+
+    R1 -->|"staging: /compro/"| FS
+    R2 -->|"staging: /sport/"| FS
+    R3 -->|"staging: /api/"| FS
+
+    R1 -->|"prod: /public_html/"| FP
+    R2 -->|"prod: /production/sport/"| FP
+    R3 -->|"prod: /production/api/"| FP
+
+    FS --> DS1
+    FS --> DS2
+    FS --> DS3
+
+    FP --> DP1
+    FP --> DP2
+    FP --> DP3
+```
+
+Struktur folder di server cPanel:
+
+```text
+/home/<user>/
+├── public_html/                 <-- nc-web-obccompro (PRODUCTION: obcgroup.co.id & www)
+├── production/                  <-- Di luar public_html/ (aman & terisolasi)
+│   ├── sport/                   <-- nc-web-obcsport (PRODUCTION: sport.obcgroup.co.id)
+│   └── api/                     <-- nc-api-obc-platform (PRODUCTION: api.obcgroup.co.id, berisi .env)
+└── staging/                     <-- Root akun FTP deploy-staging (terpisah total dari prod)
+    ├── compro/                  <-- nc-web-obccompro (STAGING: staging.obcgroup.co.id)
+    ├── sport/                   <-- nc-web-obcsport (STAGING: staging-sport.obcgroup.co.id)
+    └── api/                     <-- nc-api-obc-platform (STAGING: api-staging.obcgroup.co.id, berisi .env)
+```
+
+---
+
+## 4. Konfigurasi GitHub Repository & Environments
 
 Buka repository GitHub **Settings → Environments**, lalu buat 2 environment: **`staging`** dan **`production`** (disarankan aktifkan *Required reviewers* pada `production`).
 
@@ -58,9 +121,9 @@ Arsitektur yang digunakan adalah **Pola 2 (2 Akun FTP per Environment)**: cukup 
 
 | Nama Variable | Contoh Nilai (`staging`) | Contoh Nilai (`production`) | Keterangan |
 |---|---|---|---|
-| `FTP_SERVER_DIR` | `/sport/` | `/sport/` | Subfolder repo di bawah root akun FTP `staging/` atau `production/` (**wajib diakhiri `/`**) |
+| `FTP_SERVER_DIR` | `/sport/` | `/production/sport/` | Relatif terhadap root akun FTP (`deploy-staging` di `/staging/`, `deploy-prod` di `/home/<user>/`). **Wajib diakhiri `/`** dan **JANGAN isi `/`** di production! |
 | `FTP_PROTOCOL` | `ftps` | `ftps` | Gunakan `ftps` (default) atau `ftp` jika server belum support TLS |
-| `VITE_API_BASE_URL` | `https://api-staging.obcgroup.com/api/v1` | `https://api.obcgroup.com/api/v1` | Disiapkan untuk integrasi API (`import.meta.env.VITE_API_BASE_URL`) |
+| `VITE_API_BASE_URL` | `https://api-staging.obcgroup.co.id/api/v1` | `https://api.obcgroup.co.id/api/v1` | Disiapkan untuk integrasi API (`import.meta.env.VITE_API_BASE_URL`) |
 
 ### Izin Auto-Merge (`staging` → `main`)
 
@@ -70,16 +133,16 @@ Arsitektur yang digunakan adalah **Pola 2 (2 Akun FTP per Environment)**: cukup 
 
 ---
 
-## 4. Konfigurasi cPanel (Sekali Setup)
+## 5. Konfigurasi cPanel (Sekali Setup)
 
 Project ini adalah **Static SPA (React + Vite)**, sehingga **tidak memerlukan** *Setup Node.js App* di cPanel.
 
 1. **Buat Domain / Subdomain & Arahkan Document Root**:
-   - Staging (mis. `staging.obcsport.com`): arahkan Document Root ke `/home/<user>/staging/sport`.
-   - Production (domain/subdomain sport production): arahkan Document Root ke `/home/<user>/production/sport`.
+   - Staging (mis. `staging-sport.obcgroup.co.id`): arahkan Document Root ke `/home/<user>/staging/sport` (di luar `public_html/`).
+   - Production (`sport.obcgroup.co.id`): arahkan Document Root ke `/home/<user>/production/sport` (di luar `public_html/`).
 2. **Buat 2 Akun FTP di cPanel (Pola 2 — Dipakai Bersama 3 Repo)**:
-   - Di **cPanel → FTP Accounts**, buat akun `deploy-staging` dengan home directory `/home/<user>/staging/` dan akun `deploy-prod` dengan home directory `/home/<user>/production/`.
-   - Di workflow repo ini, `FTP_SERVER_DIR` diisi `/sport/` sehingga file masuk ke `/home/<user>/staging/sport/` atau `/home/<user>/production/sport/` tanpa berisiko menimpa repo lain (`/compro/`, `/api/`) maupun menyentuh environment lain.
+   - Di **cPanel → FTP Accounts**, buat akun `deploy-staging` dengan home directory `/home/<user>/staging/` dan akun `deploy-prod` dengan home directory `/home/<user>/`.
+   - Di workflow repo ini, `FTP_SERVER_DIR` diisi `/sport/` untuk `staging` dan `/production/sport/` untuk `production` sehingga tidak berisiko menimpa `public_html/` maupun repo lain.
 3. **Aktifkan SSL (AutoSSL)**:
    - Di **cPanel → SSL/TLS Status**, jalankan **Run AutoSSL** untuk domain staging dan production. Workflow mengecualikan `.well-known/**` agar verifikasi SSL tidak terhapus.
 4. **Routing SPA (`.htaccess`)**:
@@ -87,7 +150,7 @@ Project ini adalah **Static SPA (React + Vite)**, sehingga **tidak memerlukan** 
 
 ---
 
-## 5. Catatan & Troubleshooting
+## 6. Catatan & Troubleshooting
 
 - **Sync state FTP**: `SamKirkland/FTP-Deploy-Action` membuat `.ftp-deploy-sync-state.json` di server untuk melacak perubahan file sehingga asset gambar besar (`src/assets/`) tidak di-upload ulang jika tidak berubah.
 - **File `.env`**: Pastikan `.env` tidak di-commit kembali ke Git (sudah di-untrack dari repository dan masuk `.gitignore`).
