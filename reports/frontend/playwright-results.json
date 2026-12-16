@@ -1,0 +1,80 @@
+{
+  "preview": "http://localhost:4173/",
+  "loadtest": [
+    {
+      "tabs": 20,
+      "success": 20,
+      "failed": 0,
+      "loadMs": {
+        "avg": 1980.4699999928475,
+        "p50": 1661.0999999046326,
+        "p95": 2872.399999976158,
+        "p99": 2903.899999976158,
+        "max": 2903.899999976158
+      },
+      "browserJsHeapBytes": 69349383,
+      "pagesWithHeap": 20
+    },
+    {
+      "tabs": 50,
+      "success": 50,
+      "failed": 0,
+      "loadMs": {
+        "avg": 5357.875999996662,
+        "p50": 5050.5,
+        "p95": 9051.199999928474,
+        "p99": 9174.700000047684,
+        "max": 9174.700000047684
+      },
+      "browserJsHeapBytes": 162732064,
+      "pagesWithHeap": 50
+    },
+    {
+      "tabs": 100,
+      "success": 98,
+      "failed": 2,
+      "loadMs": {
+        "avg": 13377.001020409623,
+        "p50": 11546.399999976158,
+        "p95": 20611,
+        "p99": 20785.899999976158,
+        "max": 20785.899999976158
+      },
+      "browserJsHeapBytes": 308009015,
+      "pagesWithHeap": 100
+    }
+  ],
+  "stress": {
+    "slow4g": {
+      "scenario": "Slow 4G",
+      "lcpMs": 2544
+    },
+    "cpu4x": {
+      "scenario": "CPU slowdown 4x",
+      "lcpMs": 496
+    }
+  },
+  "memoryLeak": {
+    "navigations": 30,
+    "heapBeforeBytes": 2584729,
+    "heapAfterBytes": 4731760,
+    "deltaBytes": 2147031,
+    "deltaPercent": 83.06600034278256
+  },
+  "security": {
+    "xss": {
+      "tested": false,
+      "payload": "<script>alert(1)</script>",
+      "dialogsExecuted": 0
+    },
+    "protectedRoute": {
+      "requested": "/home",
+      "landed": "/home",
+      "redirectedToLogin": false
+    },
+    "browserApiCors": {
+      "accessible": false,
+      "error": "TypeError: Failed to fetch"
+    }
+  }
+}

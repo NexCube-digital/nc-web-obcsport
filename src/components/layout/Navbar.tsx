@@ -1,12 +1,21 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { ChevronDown, History, LogOut, Settings, ShoppingCart } from 'lucide-react'
-import { Link, useLocation } from 'react-router-dom'
-import logo from '../../assets/logo/unit bisnis/LOGO OBC SPORT CENTER.png'
+import { ChevronDown, CircleHelp, History, LogOut, Settings, ShoppingCart } from 'lucide-react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import { changeAppLanguage } from '../../i18n'
+import logo from '../../assets/logo/unit bisnis/sport.webp'
 import { useIsMobile } from '../../hooks/useIsMobile'
-import NotificationDropdown from './NotificationDropdown'
+import { useAuth } from '../../hooks/useAuth'
+import { logoutCustomer } from '../../services/authService'
+import { getImageUrl } from '../../utils/imageUrl'
+import { cartService, removeBackendCartItem, syncBackendCart } from '../../services/cart'
+import { timeToMinutes } from '../../utils/orders/checkoutDateUtils'
+import { getInitials } from '../../utils/formatters'
 
 const CartModal = lazy(() => import('../ui/CartModal'))
 const MobileHeader = lazy(() => import('./MobileHeader'))
+const NotificationDropdown = lazy(() => import('./NotificationDropdown'))
 
 /* -------------------------------------------------------------------------
    Tipe data
@@ -23,19 +32,20 @@ interface Language {
 }
 
 interface NavbarDashboardProps {
-  userName?: string // TODO: ganti default ini dengan nama user dari auth context / API
+  userName?: string
   profileImage?: string
   showDesktopNavigation?: boolean
   showMobileHeader?: boolean
+  showCart?: boolean
 }
 
 /* -------------------------------------------------------------------------
    Data menu navbar & bahasa
    ------------------------------------------------------------------------- */
 const NAV_LINKS: NavLink[] = [
-  { id: 'beranda', label: 'Beranda', href: '/home' },
-  { id: 'sewa-event', label: 'Sewa Event', href: '/event' },
-  { id: 'membership', label: 'Membership', href: '/membership' },
+  { id: 'beranda', label: 'common.home', href: '/home' },
+  { id: 'sewa-event', label: 'common.eventRental', href: '/event' },
+  { id: 'membership', label: 'common.membership', href: '/membership' },
 ]
 
 const LANGUAGES: Language[] = [
@@ -45,8 +55,9 @@ const LANGUAGES: Language[] = [
 
 /* Menu dropdown profil */
 const USER_MENU_ITEMS = [
-  { id: 'pengaturan', label: 'Pengaturan', href: '/pengaturan', icon: Settings },
-  { id: 'riwayat', label: 'Riwayat Transaksi', href: '/history', icon: History },
+  { id: 'pengaturan', label: 'common.settings', href: '/pengaturan', icon: Settings },
+  { id: 'riwayat', label: 'common.transactionHistory', href: '/history', icon: History },
+  { id: 'bantuan', label: 'common.help', href: '/bantuan', icon: CircleHelp },
 ] as const
 
 
@@ -54,15 +65,6 @@ const EASE = 'ease-[cubic-bezier(0.22,1,0.36,1)]'
 const dropdownBase = `transition-[opacity,transform,visibility] duration-200 ${EASE} motion-reduce:transition-none`
 const dropdownOpen = 'visible opacity-100 scale-100 translate-y-0'
 const dropdownClosed = 'invisible opacity-0 scale-95 -translate-y-1 pointer-events-none'
-
-function getInitials(name: string): string {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join('')
-}
 
 /* Avatar dipakai di tombol profil dan di header dropdown */
 function Avatar({
@@ -74,13 +76,14 @@ function Avatar({
   image?: string
   className?: string
 }) {
+  const imageUrl = image ? getImageUrl(image) : null
   return (
     <span
       aria-hidden="true"
       className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#9AAD3E] font-heading font-semibold text-white ${className}`}
     >
-      {image ? (
-        <img src={image} alt="" className="h-full w-full object-cover" />
+      {imageUrl ? (
+        <img src={imageUrl} alt="" className="h-full w-full object-cover" />
       ) : (
         getInitials(name)
       )}
@@ -89,19 +92,34 @@ function Avatar({
 }
 
 function Navbar({
-  userName = 'Budiman Santoso',
+  userName,
   profileImage,
   showDesktopNavigation = true,
   showMobileHeader = true,
+  showCart = false,
 }: NavbarDashboardProps) {
   const location = useLocation()
+  const navigate = useNavigate()
   const isMobile = useIsMobile()
+  const { t, i18n } = useTranslation()
+  const { user } = useAuth()
+  const displayName = user?.name ?? userName ?? t('common.myAccount')
+  const displayImage = profileImage ?? user?.avatarUrl
 
   // State dropdown bahasa dan menu user
-  const [activeLang, setActiveLang] = useState<Language>(LANGUAGES[0])
+  const activeLang = i18n.resolvedLanguage?.startsWith('en') ? LANGUAGES[1] : LANGUAGES[0]
   const [isLangOpen, setIsLangOpen] = useState(false)
-  const [isUserOpen, setIsUserOpen] = useState(false)
+  const [userOpenPath, setUserOpenPath] = useState<string | null>(null)
+  const isUserOpen = userOpenPath === location.pathname
+  const setIsUserOpen = (open: boolean | ((prev: boolean) => boolean)) => {
+    setUserOpenPath((prev) => {
+      const currentlyOpen = prev === location.pathname
+      const next = typeof open === 'function' ? open(currentlyOpen) : open
+      return next ? location.pathname : null
+    })
+  }
   const [isCartOpen, setIsCartOpen] = useState(false)
+  const [cartItems, setCartItems] = useState(() => cartService.getItems())
   const langMenuRef = useRef<HTMLDivElement>(null)
   const userMenuRef = useRef<HTMLDivElement>(null)
   const userTriggerRef = useRef<HTMLButtonElement>(null)
@@ -144,20 +162,25 @@ function Navbar({
     }
   }, [isUserOpen])
 
-  /* Tutup dropdown profil setiap pindah halaman */
   useEffect(() => {
-    setIsUserOpen(false)
-  }, [location.pathname])
+    const unsubscribe = cartService.subscribe(() => setCartItems(cartService.getItems()))
+    if (!isMobile) {
+      syncBackendCart()
+        .then(setCartItems)
+        .catch(() => setCartItems(cartService.getItems()))
+    }
+    return unsubscribe
+  }, [isMobile])
 
   const handleSelectLang = (lang: Language) => {
-    // Catatan: sambungkan ke i18n / context bahasa jika sudah tersedia
-    setActiveLang(lang)
+    void changeAppLanguage(lang.code === 'ENG' ? 'en' : 'id')
     setIsLangOpen(false)
   }
 
   const handleLogout = () => {
-    // TODO: panggil endpoint logout / hapus token dari auth context
     setIsUserOpen(false)
+    logoutCustomer()
+    navigate('/login', { replace: true })
   }
 
   return (
@@ -165,7 +188,7 @@ function Navbar({
       {/* Header + bottom nav mobile (< md) dipisah ke MobileHeader.tsx */}
       {isMobile && showMobileHeader && (
         <Suspense fallback={null}>
-          <MobileHeader userName={userName} profileImage={profileImage} />
+          <MobileHeader userName={displayName} profileImage={displayImage} />
         </Suspense>
       )}
 
@@ -179,7 +202,7 @@ function Navbar({
           {/* Kiri: logo */}
           <div className="flex shrink-0 items-center">
             {/* Logo: sedikit membesar saat hover, group agar teks ikut berubah warna */}
-            <Link to="/home" className="group flex items-center gap-4 shrink-0">
+            <Link to="/" className="group flex items-center gap-4 shrink-0">
               <img
                 src={logo}
                 alt="OBC Sport Center"
@@ -216,7 +239,7 @@ function Navbar({
                             : 'font-normal text-[#343133] hover:text-[#004000] after:scale-x-0'
                         }`}
                     >
-                      {link.label}
+                      {t(link.label)}
                     </Link>
                   )
                 })}
@@ -231,16 +254,18 @@ function Navbar({
             }`}
           >
             {/* Ikon notifikasi */}
-            <NotificationDropdown />
+            <Suspense fallback={null}>
+              <NotificationDropdown />
+            </Suspense>
 
-            {showDesktopNavigation && (
+            {(showDesktopNavigation || showCart) && (
               <button
                 type="button"
                 onClick={() => setIsCartOpen(true)}
-                aria-label="Keranjang"
+                aria-label={t('common.cart')}
                 aria-haspopup="dialog"
                 aria-expanded={isCartOpen}
-                className={`group flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#404F14] transition-[background-color,color,transform] duration-200 ${EASE} hover:bg-[#F1F4EA] hover:text-[#004000] active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#004000] motion-reduce:transition-none`}
+                className={`group relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#404F14] transition-[background-color,color,transform] duration-200 ${EASE} hover:bg-[#F1F4EA] hover:text-[#004000] active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#004000] motion-reduce:transition-none`}
               >
                 {/* Ikon bergerak tipis ke atas saat hover */}
                 <ShoppingCart
@@ -249,6 +274,11 @@ function Navbar({
                   aria-hidden="true"
                   className={`transition-transform duration-200 ${EASE} group-hover:-translate-y-px group-hover:scale-110 motion-reduce:transition-none`}
                 />
+                {cartItems.length > 0 && (
+                  <span className="absolute right-0 top-0 grid min-h-4 min-w-4 -translate-y-1/3 translate-x-1/3 place-items-center rounded-full bg-[#9AAD3E] px-1 text-[9px] font-bold leading-none text-white" aria-label={t('common.bookingsInCart', { count: cartItems.length })}>
+                    {cartItems.length > 99 ? '99+' : cartItems.length}
+                  </span>
+                )}
               </button>
             )}
 
@@ -259,7 +289,7 @@ function Navbar({
                 ref={userTriggerRef}
                 type="button"
                 onClick={() => setIsUserOpen((open) => !open)}
-                aria-label={`Menu pengguna, ${userName}`}
+                aria-label={`${t('common.myAccount')}, ${displayName}`}
                 aria-haspopup="menu"
                 aria-expanded={isUserOpen}
                 className={`group flex items-center gap-2.5 rounded-full border py-1 pl-1 pr-3 transition-[background-color,border-color,box-shadow,transform] duration-200 ${EASE} active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#004000] motion-reduce:transition-none ${
@@ -269,13 +299,13 @@ function Navbar({
                 }`}
               >
                 <Avatar
-                  name={userName}
-                  image={profileImage}
+                  name={displayName}
+                  image={displayImage}
                   className={`h-9 w-9 text-sm transition-transform duration-200 ${EASE} group-hover:scale-105 motion-reduce:transition-none`}
                 />
                 {/* Nama user disembunyikan di bawah lg agar muat */}
                 <span className="hidden max-w-[160px] truncate text-sm font-heading font-semibold text-[#343133] lg:inline">
-                  {userName}
+                  {displayName}
                 </span>
                 <ChevronDown
                   size={16}
@@ -290,7 +320,7 @@ function Navbar({
               {/* Dropdown selalu ter-render agar bisa dianimasikan masuk & keluar */}
               <div
                 role="menu"
-                aria-label="Menu pengguna"
+                aria-label={t('common.myAccount')}
                 aria-hidden={!isUserOpen}
                 className={`absolute right-0 top-full z-50 mt-2 w-64 origin-top-right overflow-hidden rounded-xl border border-[#E5E5E5] bg-white shadow-[0_8px_24px_rgba(0,0,0,0.12)] ${dropdownBase} ${
                   isUserOpen ? dropdownOpen : dropdownClosed
@@ -298,12 +328,12 @@ function Navbar({
               >
                 {/* Identitas akun */}
                 <div className="flex items-center gap-3 border-b border-[#EDEDED] bg-[#FDFCF7] px-4 py-3.5">
-                  <Avatar name={userName} image={profileImage} className="h-10 w-10 text-base" />
+                  <Avatar name={displayName} image={displayImage} className="h-10 w-10 text-base" />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-heading font-semibold text-[#343133]">
-                      {userName}
+                      {displayName}
                     </p>
-                    <p className="text-xs font-heading text-[#6B6B6B]">Akun saya</p>
+                    <p className="text-xs font-heading text-[#6B6B6B]">{t('common.myAccount')}</p>
                   </div>
                 </div>
 
@@ -324,7 +354,7 @@ function Navbar({
                         aria-hidden="true"
                         className={`shrink-0 transition-transform duration-200 ${EASE} group-hover:scale-110 motion-reduce:transition-none`}
                       />
-                      {label}
+                      {t(label)}
                     </Link>
                   ))}
                 </div>
@@ -344,7 +374,7 @@ function Navbar({
                       aria-hidden="true"
                       className={`shrink-0 transition-transform duration-200 ${EASE} group-hover:translate-x-0.5 motion-reduce:transition-none`}
                     />
-                    Keluar
+                    {t('common.logout')}
                   </button>
                 </div>
               </div>
@@ -429,7 +459,40 @@ function Navbar({
 
       {isCartOpen && (
         <Suspense fallback={null}>
-          <CartModal isOpen onClose={() => setIsCartOpen(false)} />
+          <CartModal
+            isOpen
+            items={cartItems}
+            onClose={() => setIsCartOpen(false)}
+            onRemove={async (id) => {
+              try {
+                await removeBackendCartItem(id)
+                const items = await syncBackendCart()
+                setCartItems(items)
+                toast.success(t('common.cartItemRemoved'))
+              } catch (error) {
+                toast.error(error instanceof Error ? error.message : t('common.cartItemRemoveFailed'))
+              }
+            }}
+            onCheckout={(items) => {
+              const firstItem = items[0]
+              if (!firstItem?.resourceId || !firstItem.bookingDate || !firstItem.startTime || !firstItem.endTime || !firstItem.sportType) return
+              setIsCartOpen(false)
+              navigate('/payment', {
+                state: {
+                  resourceId: firstItem.resourceId,
+                  sportType: firstItem.sportType,
+                  bookingDate: firstItem.bookingDate,
+                  facility: { id: firstItem.resourceId, name: firstItem.facilityName },
+                  date: firstItem.bookingDate,
+                  time: firstItem.startTime,
+                  endTime: firstItem.endTime,
+                  total: firstItem.price,
+                  durationMinutes: ((timeToMinutes(firstItem.endTime) - timeToMinutes(firstItem.startTime)) || 60),
+                  cartItems: items,
+                },
+              })
+            }}
+          />
         </Suspense>
       )}
     </>

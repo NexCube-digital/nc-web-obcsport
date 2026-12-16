@@ -1,0 +1,202 @@
+{
+  "errorState": {
+    "noMessage": {
+      "title": "Belum Ada Pesan",
+      "description": "Belum ada pesan di sini. Mulai percakapan atau periksa kembali nanti.",
+      "buttonLabel": "Kirim Pesan"
+    },
+    "noInternet": {
+      "title": "Koneksi Internet Terputus",
+      "description": "Periksa koneksi Wi-Fi atau data seluler Anda, lalu coba lagi.",
+      "buttonLabel": "Coba Lagi"
+    },
+    "failedToLoad": {
+      "title": "Terjadi Kesalahan",
+      "description": "Halaman gagal dimuat. Silakan coba lagi. Hubungi dukungan jika masalah terus terjadi.",
+      "buttonLabel": "Coba Lagi"
+    },
+    "underMaintenance": {
+      "title": "Kami Segera Kembali",
+      "description": "Kami sedang melakukan pemeliharaan. Silakan kunjungi kembali beberapa saat lagi.",
+      "buttonLabel": "Muat Ulang"
+    },
+    "userRestriction": {
+      "title": "Akses Tidak Diizinkan",
+      "description": "Akun Anda tidak memiliki izin untuk membuka halaman ini. Hubungi administrator jika Anda memerlukan akses.",
+      "buttonLabel": "Kembali"
+    },
+    "notFound": {
+      "title": "Halaman Tidak Ditemukan",
+      "description": "Halaman yang Anda cari tidak tersedia atau telah dipindahkan.",
+      "buttonLabel": "Kembali ke Beranda"
+    },
+    "tooManyRequests": {
+      "title": "Terlalu Banyak Permintaan",
+      "description": "Server sedang menangani banyak permintaan. Tunggu sebentar, lalu coba lagi.",
+      "buttonLabel": "Coba Lagi"
+    },
+    "noSearchResults": {
+      "title": "Hasil Tidak Ditemukan",
+      "description": "Tidak ada hasil yang cocok. Coba gunakan kata kunci lain.",
+      "buttonLabel": "Cari Lagi"
+    },
+    "empty": {
+      "title": "Belum Ada Data",
+      "description": "Belum ada data untuk ditampilkan. Silakan periksa kembali nanti.",
+      "buttonLabel": "Muat Ulang"
+    }
+  },
+  "common": {
+    "loading": "Memuat halaman...",
+    "home": "Beranda",
+    "register": "Daftar",
+    "close": "Tutup",
+    "backToHome": "Kembali ke Beranda"
+  },
+  "auth": {
+    "welcomeBack": "Selamat Datang Kembali",
+    "loginDescription": "Masuk dengan akun OBC Anda untuk melanjutkan",
+    "email": "Alamat Email",
+    "password": "Kata Sandi",
+    "forgotPassword": "Lupa Kata Sandi?",
+    "rememberMe": "Ingat saya",
+    "loginNow": "Masuk Sekarang",
+    "processing": "Memproses...",
+    "or": "Atau",
+    "loginGoogle": "Masuk dengan Google",
+    "emailPlaceholder": "nama@email.com",
+    "passwordPlaceholder": "Masukkan kata sandi Anda",
+    "showPassword": "Tampilkan kata sandi",
+    "hidePassword": "Sembunyikan kata sandi",
+    "noAccount": "Belum punya akun?",
+    "registerNow": "Daftar Sekarang",
+    "missingCredentials": "Silakan isi email dan kata sandi.",
+    "loginSuccess": "Berhasil masuk.",
+    "loginFailed": "Login gagal. Periksa koneksi dan coba lagi.",
+    "staffSessionFailed": "Sesi staff tidak dapat diteruskan ke dashboard Compro.",
+    "staffHandoffTimeout": "Koneksi ke dashboard Compro timeout. Silakan coba lagi.",
+    "popupRequired": "Izinkan pop-up untuk melanjutkan login staff.",
+    "googleClientMissing": "Google Client ID belum dikonfigurasi di env frontend.",
+    "googleLoading": "Google Sign-In sedang dimuat, silakan coba beberapa saat lagi.",
+    "googleSuccess": "Berhasil masuk dengan Google!",
+    "googleFailed": "Gagal login via Google.",
+    "desktopTitle": "Kembali Berolahraga Bersama Komunitas OBC",
+    "desktopDescription": "Kelola jadwal sewa lapangan, pantau status membership akademi, dan dapatkan penawaran diskon eksklusif.",
+    "illustrationAlt": "Ilustrasi olahraga OBC Sport Center"
+  },
+  "register": {
+    "title": "Buat Akun Baru",
+    "description": "Daftar akun OBC Sport untuk kemudahan reservasi",
+    "desktopTitle": "Bergabung Bersama Komunitas Olahraga Terlengkap",
+    "desktopDescription": "Nikmati kemudahan reservasi lapangan secara mandiri, akses ke berbagai program keanggotaan eksklusif, serta keuntungan poin promo setiap pemesanan.",
+    "formTitle": "Buat Akun OBC",
+    "formDescription": "Lengkapi formulir di bawah ini untuk memulai",
+    "fullName": "Nama Lengkap",
+    "fullNamePlaceholder": "Nama Lengkap Anda",
+    "email": "Email",
+    "phone": "Nomor Telepon (WhatsApp)",
+    "password": "Kata Sandi",
+    "passwordPlaceholder": "Minimal 8 karakter",
+    "confirmPassword": "Konfirmasi Kata Sandi",
+    "confirmPasswordPlaceholder": "Ulangi kata sandi",
+    "acceptPolicies": "Saya menyetujui Syarat dan Ketentuan serta Kebijakan Privasi OBC Sport Center.",
+    "processing": "Memproses...",
+    "submit": "Daftar Sekarang",
+    "or": "Atau",
+    "registerGoogle": "Daftar dengan Google",
+    "alreadyHaveAccount": "Sudah punya akun?",
+    "signIn": "Masuk Sekarang",
+    "signInHere": "Masuk Disini",
+    "policyModalTitle": "Syarat dan Kebijakan Privasi",
+    "policyModalHint": "Gulir sampai akhir untuk melanjutkan persetujuan.",
+    "policyReadAndAgree": "Saya membaca dan setuju",
+    "policyScrollToAgree": "Gulir sampai akhir untuk setuju",
+    "benefits": [
+      "Booking 100% Instan & QRIS Otomatis",
+      "Akses Premium Court Booking & Member Club",
+      "Tracking Sesi Akademi & Modul Pelatihan"
+    ],
+    "policies": [
+      {
+        "title": "Syarat dan Ketentuan",
+        "items": [
+          "Informasi akun yang Anda berikan harus benar dan terbaru. Anda bertanggung jawab menjaga kerahasiaan kata sandi dan aktivitas pada akun Anda.",
+          "Ketersediaan lapangan mengikuti jadwal yang ditampilkan. Pemesanan dianggap berhasil setelah status transaksi menunjukkan berhasil di aplikasi.",
+          "Gunakan fasilitas sesuai jadwal, aturan lokasi, dan petunjuk keselamatan yang berlaku. Perubahan atau pembatalan mengikuti informasi yang ditampilkan pada proses pemesanan.",
+          "Jangan menggunakan akun atau layanan untuk mengganggu pengguna lain, merusak fasilitas, atau melakukan aktivitas yang melanggar hukum."
+        ]
+      },
+      {
+        "title": "Kebijakan Privasi",
+        "items": [
+          "OBC Sport menggunakan nama, email, dan nomor telepon yang Anda masukkan untuk membuat dan mengelola akun, memproses pemesanan, serta menyampaikan informasi layanan.",
+          "Informasi akun tidak ditampilkan sebagai informasi publik. Data hanya digunakan untuk menjalankan layanan dan komunikasi yang berkaitan dengan akun atau pemesanan Anda.",
+          "Anda dapat menghubungi admin OBC Sport untuk meminta bantuan terkait informasi akun. Jangan membagikan kata sandi atau kode keamanan kepada siapa pun.",
+          "Dengan melanjutkan pendaftaran, Anda menyatakan telah membaca syarat layanan dan pemberitahuan penggunaan data di atas."
+        ]
+      }
+    ],
+    "nameMinError": "Nama harus terdiri dari minimal 3 karakter.",
+    "passwordMinError": "Kata sandi minimal 8 karakter.",
+    "passwordMismatchError": "Konfirmasi kata sandi tidak sama.",
+    "phoneFormatError": "Format nomor telepon Indonesia tidak valid.",
+    "agreementError": "Harap setujui syarat dan ketentuan terlebih dahulu.",
+    "success": "Pendaftaran berhasil.",
+    "failed": "Pendaftaran gagal. Periksa koneksi dan coba lagi.",
+    "googleSuccess": "Pendaftaran / Masuk dengan Google berhasil!",
+    "googleFailed": "Gagal mendaftar via Google."
+  },
+  "verifyEmail": {
+    "title": "Aktifkan Akun Anda",
+    "verifying": "Sedang memverifikasi email Anda...",
+    "redirecting": "Email berhasil diverifikasi. Anda akan diarahkan ke beranda.",
+    "success": "Email berhasil diverifikasi.",
+    "failed": "Tautan aktivasi tidak valid atau telah kedaluwarsa.",
+    "description": "Buka tautan aktivasi yang dikirim ke email Anda. Jika belum menerima email, kirim ulang tautannya.",
+    "email": "Alamat Email",
+    "emailReadOnly": "Email ini tidak dapat diubah.",
+    "emailRequired": "Masukkan alamat email Anda.",
+    "resend": "Kirim Ulang Tautan Aktivasi",
+    "resending": "Mengirim...",
+    "resent": "Tautan aktivasi baru telah dikirimkan ke email Anda.",
+    "resendFailed": "Gagal mengirim ulang tautan aktivasi.",
+    "backToLogin": "Kembali ke Login"
+  },
+  "recovery": {
+    "eyebrow": "Pemulihan Akun",
+    "title": "Kembali mengakses akun OBC Anda",
+    "description": "Masukkan email akun Anda untuk memulai proses pemulihan kata sandi.",
+    "pageTitle": "Lupa Kata Sandi?",
+    "pageDescription": "Masukkan alamat email yang terhubung ke akun Anda. Kami akan mengirimkan tautan pemulihan kata sandi.",
+    "sentTitle": "Tautan Terkirim",
+    "sentDescription": "Instruksi pengaturan ulang kata sandi telah dikirim ke {{email}}. Silakan periksa folder masuk (atau spam) email Anda.",
+    "email": "Alamat Email",
+    "sending": "Mengirim Instruksi...",
+    "submit": "Kirim Instruksi Reset",
+    "backToLogin": "Kembali ke Login",
+    "missingEmail": "Masukkan alamat email Anda.",
+    "success": "Tautan reset kata sandi telah dikirim ke email Anda.",
+    "failed": "Gagal mengirim instruksi reset."
+  },
+  "resetPassword": {
+    "eyebrow": "Pengaturan Ulang Kata Sandi",
+    "title": "Buat Kata Sandi Baru untuk Akun Anda",
+    "description": "Masukkan kata sandi baru yang kuat. Pastikan berbeda dengan kata sandi sebelumnya.",
+    "pageTitle": "Atur Ulang Kata Sandi",
+    "pageDescription": "Masukkan kata sandi baru untuk melanjutkan login ke akun Anda.",
+    "successTitle": "Kata Sandi Berhasil Diperbarui",
+    "successDescription": "Kata sandi Anda telah berhasil diperbarui. Anda akan diarahkan ke halaman login dalam beberapa saat.",
+    "password": "Kata Sandi Baru",
+    "passwordPlaceholder": "Masukkan kata sandi baru",
+    "confirmPassword": "Konfirmasi Kata Sandi",
+    "confirmPasswordPlaceholder": "Masukkan ulang kata sandi baru",
+    "submit": "Simpan Kata Sandi Baru",
+    "processing": "Memproses...",
+    "tokenMissing": "Token reset kata sandi tidak ditemukan.",
+    "passwordRequired": "Kata sandi baru wajib diisi.",
+    "passwordMin": "Kata sandi minimal 6 karakter.",
+    "passwordMismatch": "Kata sandi tidak cocok.",
+    "success": "Kata sandi berhasil diperbarui. Silakan login kembali.",
+    "failed": "Gagal mengatur ulang kata sandi."
+  }
+}

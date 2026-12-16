@@ -1,0 +1,10 @@
+@import "./index.css";
+@import "tailwindcss" source(none);
+
+@source "../../pages/LandingPage.tsx";
+@source "../../pages/landing";
+@source "../layout/LandingNavbar.tsx";
+@source "../layout/Footer.tsx";
+@source "../layout/DeferredFooter.tsx";
+@source "../animation";
+@source "../ui";

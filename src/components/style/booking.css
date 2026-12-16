@@ -1,0 +1,10 @@
+@import "./index.css";
+@import "tailwindcss" source(none);
+
+@source "../../pages/landing/booking/Booking.tsx";
+@source "../../pages/landing/booking/BookingDesktopView.tsx";
+@source "../../pages/landing/booking/Kalender.tsx";
+@source "../layout/LandingNavbar.tsx";
+@source "../layout/Footer.tsx";
+@source "../animation";
+@source "../ui/CalendarSelect.tsx";

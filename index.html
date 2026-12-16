@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preload" href="/src/assets/font/Poppins/Poppins-Regular-Latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link id="montserrat-font-preload" rel="preload" href="/src/assets/font/Montserrat/Montserrat-Latin.woff2" as="font" type="font/woff2" crossorigin media="not all" />
 
     <!-- Favicon: tipe disesuaikan dengan format file (webp) -->
     <link rel="icon" type="image/webp" href="/logo.webp" />
@@ -34,9 +36,9 @@
       content="Booking lapangan futsal, badminton, pickleball, basket, tenis meja & biliard di Onny Barber Center. Cek jadwal real-time, sewa gedung, dan membership."
     />
     <!-- Wajib URL absolut (https://...), bukan path relatif. Ukuran ideal 1200x630, di bawah 300 KB -->
-    <meta property="og:image" content="https://obcsport.com/og-image.png" />
-    <meta property="og:image:secure_url" content="https://obcsport.com/og-image.png" />
-    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image" content="https://obcsport.com/logo.webp" />
+    <meta property="og:image:secure_url" content="https://obcsport.com/logo.webp" />
+    <meta property="og:image:type" content="image/webp" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="OBC Sport — Booking Fasilitas Olahraga Onny Barber Center" />
@@ -48,14 +50,41 @@
       name="twitter:description"
       content="Booking lapangan futsal, badminton, pickleball, basket, tenis meja & biliard di Onny Barber Center."
     />
-    <meta name="twitter:image" content="https://obcsport.com/og-image.png" />
+    <meta name="twitter:image" content="https://obcsport.com/logo.webp" />
 
-    <!-- Preload font (Montserrat dipakai di UI) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      id="mobile-home-hero-preload"
+      rel="preload"
+      href="/src/assets/images/lapang/Lapang F1-mobile.webp"
+      as="image"
+      type="image/webp"
+      fetchpriority="high"
+      media="not all"
+    />
+    <script>
+      if (location.pathname === '/booking') {
+        document.documentElement.classList.add('booking-route')
+      }
+      if (location.pathname !== '/booking') {
+        document.getElementById('montserrat-font-preload').media = 'all'
+      }
+      if (location.pathname === '/' && window.matchMedia('(max-width: 767px)').matches) {
+        document.getElementById('mobile-home-hero-preload').media = '(max-width: 767px)'
+      }
+    </script>
+    <style>
+      html.booking-route body { font-family: Poppins, sans-serif; }
+    </style>
+
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <style>
+        .obc-first-paint{min-height:100svh;display:grid;place-items:center;background:#fdfcf7;color:#6b6b6b;font-family:Montserrat,Arial,sans-serif;font-size:14px}
+        html.booking-route .obc-first-paint{font-family:Poppins,sans-serif}
+      </style>
+      <div class="obc-first-paint" role="status" aria-label="Memuat halaman">Memuat halaman...</div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

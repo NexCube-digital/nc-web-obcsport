@@ -1,0 +1,191 @@
+name: Deploy to cPanel (FTPS)
+
+on:
+  push:
+    branches:
+      - staging
+      - production
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment to deploy
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy-staging:
+    name: Build & Deploy to Staging
+    if: >-
+      github.ref == 'refs/heads/staging' ||
+      (github.event_name == 'workflow_dispatch' && inputs.environment == 'staging')
+    environment: staging
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build production bundle (staging env)
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+        run: npm run build
+
+      - name: Verify build output
+        run: |
+          test -f dist/index.html
+          test -f dist/.htaccess
+
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Deploy dist/ to cPanel via lftp (auto-reconnect)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR }}
+          FTP_PROTOCOL: ${{ vars.FTP_PROTOCOL || 'ftp' }}
+        run: |
+          SSL_FLAG=false
+          if [ "$FTP_PROTOCOL" = "ftps" ]; then
+            SSL_FLAG=true
+          fi
+          lftp --env-password -u "$FTP_USERNAME" "ftp://$FTP_SERVER" <<EOF
+          set net:timeout 30
+          set net:max-retries 10
+          set net:reconnect-interval-base 5
+          set net:reconnect-interval-multiplier 1
+          set ftp:passive-mode true
+          set ftp:ssl-allow $SSL_FLAG
+          set ftp:ssl-force $SSL_FLAG
+          set ftp:ssl-protect-data $SSL_FLAG
+          set ssl:verify-certificate false
+          mkdir -p -f "$FTP_SERVER_DIR"
+          set cmd:fail-exit true
+          mirror --reverse --delete --verbose --no-perms --parallel=2 \
+            --exclude-glob .git* \
+            --exclude-glob .well-known/ \
+            --exclude-glob cgi-bin/ \
+            --exclude-glob .user.ini \
+            --exclude-glob php.ini \
+            --exclude-glob .ftp-deploy-sync-state.json \
+            ./dist "$FTP_SERVER_DIR"
+          bye
+          EOF
+
+  auto-merge-to-main:
+    name: Auto-Merge Staging into Main (Pre-Release)
+    if: github.ref == 'refs/heads/staging'
+    needs: [deploy-staging]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Configure Git bot identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Merge staging into main
+        run: |
+          git fetch origin staging
+          git merge --no-ff origin/staging -m "chore(release): auto-merge staging into main after staging deploy"
+          git push origin main
+
+  deploy-production:
+    name: Build & Deploy to Production
+    if: >-
+      github.ref == 'refs/heads/production' ||
+      (github.event_name == 'workflow_dispatch' && inputs.environment == 'production')
+    environment: Production
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build production bundle (production env)
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+        run: npm run build
+
+      - name: Verify build output
+        run: |
+          test -f dist/index.html
+          test -f dist/.htaccess
+
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Deploy dist/ to cPanel via lftp (auto-reconnect)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR }}
+          FTP_PROTOCOL: ${{ vars.FTP_PROTOCOL || 'ftp' }}
+        run: |
+          SSL_FLAG=false
+          if [ "$FTP_PROTOCOL" = "ftps" ]; then
+            SSL_FLAG=true
+          fi
+          lftp --env-password -u "$FTP_USERNAME" "ftp://$FTP_SERVER" <<EOF
+          set net:timeout 30
+          set net:max-retries 10
+          set net:reconnect-interval-base 5
+          set net:reconnect-interval-multiplier 1
+          set ftp:passive-mode true
+          set ftp:ssl-allow $SSL_FLAG
+          set ftp:ssl-force $SSL_FLAG
+          set ftp:ssl-protect-data $SSL_FLAG
+          set ssl:verify-certificate false
+          mkdir -p -f "$FTP_SERVER_DIR"
+          set cmd:fail-exit true
+          mirror --reverse --delete --verbose --no-perms --parallel=2 \
+            --exclude-glob .git* \
+            --exclude-glob .well-known/ \
+            --exclude-glob cgi-bin/ \
+            --exclude-glob .user.ini \
+            --exclude-glob php.ini \
+            --exclude-glob .ftp-deploy-sync-state.json \
+            ./dist "$FTP_SERVER_DIR"
+          bye
+          EOF

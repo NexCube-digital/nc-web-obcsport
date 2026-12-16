@@ -1,15 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Crop, Move, RotateCcw, X, ZoomIn, ZoomOut } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
-/* -------------------------------------------------------------------------
-   Modal atur ukuran & posisi foto profil
-   Letakkan di: components/settings/PhotoCropModal.tsx
-   - Desktop (>= 768px): modal melebar ke samping, area foto di kiri dan kontrol di kanan
-   - Mobile (< 768px): bottom sheet satu kolom
-   - Isi modal selalu muat satu layar (tanpa scroll)
-   ------------------------------------------------------------------------- */
+
 interface PhotoCropModalProps {
   file: File
+  previewSrc: string
   onCancel: () => void
   onApply: (blob: Blob) => void
 }
@@ -25,34 +21,26 @@ const PREVIEW_SIZES = [56, 36, 24] // ukuran pratinjau avatar (px)
 function calcViewSize(): number {
   const isDesktop = window.innerWidth >= DESKTOP_BREAKPOINT
   if (isDesktop) {
-    // Dua kolom: hanya dibatasi tinggi layar (header + jarak ≈ 150px)
     return Math.round(Math.max(220, Math.min(320, window.innerHeight - 150)))
   }
-  // Satu kolom: dibatasi lebar dan tinggi layar (header, slider, pratinjau, tombol ≈ 320px)
   const byWidth = window.innerWidth - 56
   const byHeight = window.innerHeight - 320
   return Math.round(Math.max(160, Math.min(300, byWidth, byHeight)))
 }
 
-function PhotoCropModal({ file, onCancel, onApply }: PhotoCropModalProps) {
+function PhotoCropModal({ file, previewSrc, onCancel, onApply }: PhotoCropModalProps) {
+  const { t } = useTranslation()
   const overlayRef = useRef<HTMLDivElement>(null)
   const imgRef = useRef<HTMLImageElement>(null)
   const dragRef = useRef<{ startX: number; startY: number; originX: number; originY: number } | null>(null)
 
-  const [src, setSrc] = useState('')
+  const src = previewSrc
   const [natural, setNatural] = useState({ w: 0, h: 0 })
   const [zoom, setZoom] = useState(MIN_ZOOM)
   // Posisi disimpan sebagai pecahan dari ukuran area, supaya tetap pas saat layar diputar / diubah ukurannya
   const [offsetRatio, setOffsetRatio] = useState({ x: 0, y: 0 })
   const [isDragging, setIsDragging] = useState(false)
   const [viewSize, setViewSize] = useState(() => calcViewSize())
-
-  // Buat URL sementara dari file, bersihkan saat modal ditutup
-  useEffect(() => {
-    const url = URL.createObjectURL(file)
-    setSrc(url)
-    return () => URL.revokeObjectURL(url)
-  }, [file])
 
   // Tutup modal dengan Escape, kunci scroll halaman, dan sesuaikan ukuran saat layar berubah
   useEffect(() => {
@@ -129,7 +117,7 @@ function PhotoCropModal({ file, onCancel, onApply }: PhotoCropModalProps) {
     setOffsetRatio({ x: 0, y: 0 })
   }
 
-  /* ---------- Geser gambar dengan drag / sentuh ---------- */
+  /* Geser gambar dengan drag / sentuh */
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId)
     dragRef.current = { startX: e.clientX, startY: e.clientY, originX: offset.x, originY: offset.y }
@@ -166,7 +154,7 @@ function PhotoCropModal({ file, onCancel, onApply }: PhotoCropModalProps) {
     saveOffset(offset.x + move[0], offset.y + move[1])
   }
 
-  /* ---------- Terapkan: potong gambar sesuai area yang dipilih ---------- */
+  /* Terapkan: potong gambar sesuai area yang dipilih */
   const handleApply = () => {
     const img = imgRef.current
     if (!img || !natural.w) return
@@ -209,44 +197,40 @@ function PhotoCropModal({ file, onCancel, onApply }: PhotoCropModalProps) {
       aria-labelledby="crop-title"
       onMouseDown={(e) => e.target === e.currentTarget && onCancel()}
     >
-      {/* Mobile: bottom sheet menempel di bawah. Desktop: modal lebar di tengah. Tanpa scroll. */}
       <div className="w-full max-h-[100dvh] overflow-hidden rounded-t-2xl bg-white pb-[env(safe-area-inset-bottom)] shadow-2xl md:max-w-[760px] md:rounded-2xl md:pb-0">
-        {/* Garis pegangan (hanya mobile) */}
         <div className="flex justify-center pt-2 md:hidden" aria-hidden="true">
           <span className="h-1 w-10 rounded-full bg-[#E5E5E5]" />
         </div>
 
-        {/* ================= Header ================= */}
+        {/* Header */}
         <div className="flex items-center gap-3 px-5 pt-3 md:px-6 md:pt-6">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF8F0] text-[#004000]">
             <Crop size={20} />
           </span>
           <div className="min-w-0 flex-1">
             <h3 id="crop-title" className="font-heading font-semibold text-base text-[#121212] md:text-lg">
-              Atur Foto Profil
+              {t('photoCrop.title')}
             </h3>
             <p className="mt-0.5 truncate text-xs text-[#6F6B6E]">
-              Pilih bagian foto yang ingin ditampilkan pada profil Anda.
+              {t('photoCrop.description')}
             </p>
           </div>
           <button
             type="button"
             onClick={onCancel}
-            aria-label="Tutup"
+            aria-label={t('photoCrop.close')}
             className="rounded-lg p-1.5 text-[#6F6B6E] hover:bg-[#F3F4F6] hover:text-[#121212] transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
         </div>
 
-        {/* ================= Isi: mobile satu kolom, desktop dua kolom ================= */}
         <div className="md:mt-4 md:flex md:gap-6 md:px-6 md:pb-6">
-          {/* ---------- Kiri: area pengaturan ---------- */}
           <div className="mt-3 px-5 md:mt-0 md:shrink-0 md:px-0">
             <div
               tabIndex={0}
               role="application"
-              aria-label="Area pengaturan foto. Gunakan tombol panah untuk menggeser."
+              aria-label={t('photoCrop.areaLabel')}
               className={`relative mx-auto overflow-hidden rounded-xl bg-[#121212] touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-[#9AAD3E] ${
                 isDragging ? 'cursor-grabbing' : 'cursor-grab'
               }`}
@@ -262,7 +246,7 @@ function PhotoCropModal({ file, onCancel, onApply }: PhotoCropModalProps) {
                 <img
                   ref={imgRef}
                   src={src}
-                  alt="Foto yang diatur"
+                  alt={t('photoCrop.imageAlt')}
                   onLoad={handleImageLoad}
                   draggable={false}
                   className="absolute max-w-none"
@@ -294,26 +278,23 @@ function PhotoCropModal({ file, onCancel, onApply }: PhotoCropModalProps) {
                 <div className="absolute inset-x-0 top-2/3 h-px bg-white/40" />
               </div>
 
-              {/* Petunjuk singkat */}
               <span
                 className={`pointer-events-none absolute bottom-1.5 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-black/60 px-3 py-1 text-[11px] font-medium text-white backdrop-blur transition-opacity duration-200 ${
                   isDragging ? 'opacity-0' : 'opacity-100'
                 }`}
               >
                 <Move size={12} />
-                Geser untuk mengatur
+                {t('photoCrop.moveHint')}
               </span>
             </div>
           </div>
 
-          {/* ---------- Kanan: perbesaran, pratinjau, tombol ---------- */}
           <div className="md:flex md:min-w-0 md:flex-1 md:flex-col md:justify-between">
             <div>
-              {/* Perbesaran */}
               <div className="mt-3 px-5 md:mt-0 md:px-0">
                 <div className="hidden items-center justify-between md:flex">
                   <label htmlFor="zoom" className="text-sm font-heading font-medium text-[#121212]">
-                    Perbesaran
+                    {t('photoCrop.zoom')}
                   </label>
                   <span className="rounded-md bg-[#F3F4F6] px-2 py-0.5 text-xs font-heading font-semibold text-[#404F14]">
                     {Math.round(zoom * 100)}%
@@ -325,7 +306,7 @@ function PhotoCropModal({ file, onCancel, onApply }: PhotoCropModalProps) {
                     type="button"
                     onClick={() => changeZoom(zoom - ZOOM_STEP)}
                     disabled={zoom <= MIN_ZOOM}
-                    aria-label="Perkecil"
+                    aria-label={t('photoCrop.zoomOut')}
                     className="rounded-lg p-1.5 text-[#404F14] hover:bg-[#EEF8F0] transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
                   >
                     <ZoomOut size={18} />
@@ -338,7 +319,7 @@ function PhotoCropModal({ file, onCancel, onApply }: PhotoCropModalProps) {
                     step={0.01}
                     value={zoom}
                     onChange={(e) => changeZoom(Number(e.target.value))}
-                    aria-label="Perbesaran foto"
+                    aria-label={t('photoCrop.zoom')}
                     className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full accent-[#404F14]"
                     style={{
                       background: `linear-gradient(to right, #9AAD3E ${zoomPercent}%, #E5E5E5 ${zoomPercent}%)`,
@@ -348,12 +329,11 @@ function PhotoCropModal({ file, onCancel, onApply }: PhotoCropModalProps) {
                     type="button"
                     onClick={() => changeZoom(zoom + ZOOM_STEP)}
                     disabled={zoom >= MAX_ZOOM}
-                    aria-label="Perbesar"
+                    aria-label={t('photoCrop.zoomIn')}
                     className="rounded-lg p-1.5 text-[#404F14] hover:bg-[#EEF8F0] transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
                   >
                     <ZoomIn size={18} />
                   </button>
-                  {/* Persen perbesaran (mobile saja, desktop sudah ada di atas slider) */}
                   <span className="w-12 shrink-0 rounded-md bg-[#F3F4F6] py-0.5 text-center text-xs font-heading font-semibold text-[#404F14] md:hidden">
                     {Math.round(zoom * 100)}%
                   </span>
@@ -391,7 +371,7 @@ function PhotoCropModal({ file, onCancel, onApply }: PhotoCropModalProps) {
                   })}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-heading font-medium text-[#121212]">Pratinjau</p>
+                  <p className="text-sm font-heading font-medium text-[#121212]">{t('photoCrop.preview')}</p>
                   <p className="truncate text-xs text-[#6F6B6E]" title={file.name}>
                     {file.name}
                   </p>
@@ -400,11 +380,11 @@ function PhotoCropModal({ file, onCancel, onApply }: PhotoCropModalProps) {
                   type="button"
                   onClick={handleReset}
                   disabled={!isChanged}
-                  aria-label="Atur ulang"
+                  aria-label={t('photoCrop.reset')}
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-heading font-medium text-[#404F14] hover:bg-[#EEF8F0] transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
                 >
                   <RotateCcw size={14} />
-                  <span className="hidden md:inline">Atur ulang</span>
+                  <span className="hidden md:inline">{t('photoCrop.reset')}</span>
                 </button>
               </div>
             </div>
@@ -416,7 +396,7 @@ function PhotoCropModal({ file, onCancel, onApply }: PhotoCropModalProps) {
                 onClick={onCancel}
                 className="h-10 flex-1 rounded-lg border border-[#E5E5E5] bg-white text-sm font-heading font-medium text-[#121212] hover:bg-[#F3F4F6] transition-colors cursor-pointer"
               >
-                Batal
+                {t('photoCrop.cancel')}
               </button>
               <button
                 type="button"
@@ -424,7 +404,7 @@ function PhotoCropModal({ file, onCancel, onApply }: PhotoCropModalProps) {
                 disabled={!natural.w}
                 className="h-10 flex-1 rounded-lg bg-[#CDF178] text-sm font-heading font-bold text-[#404F14] hover:bg-[#9AAD3E] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Terapkan Foto
+                {t('photoCrop.apply')}
               </button>
             </div>
           </div>

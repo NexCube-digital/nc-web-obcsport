@@ -1,0 +1,84 @@
+{
+  "totals": {
+    "js": {
+      "chunks": 93,
+      "raw": 1142364,
+      "gzip": 404135
+    },
+    "css": {
+      "chunks": 1,
+      "raw": 131508,
+      "gzip": 23899
+    }
+  },
+  "top10": [
+    {
+      "name": "vendor-react-Uh0DDWOZ.js",
+      "type": ".js",
+      "raw": 181262,
+      "gzip": 56493
+    },
+    {
+      "name": "index-xMZ3Jsqw.js",
+      "type": ".js",
+      "raw": 151314,
+      "gzip": 50237
+    },
+    {
+      "name": "index-BaJnnsPL.css",
+      "type": ".css",
+      "raw": 131508,
+      "gzip": 23899
+    },
+    {
+      "name": "vendor-i18n-BJFzMQNv.js",
+      "type": ".js",
+      "raw": 62998,
+      "gzip": 20415
+    },
+    {
+      "name": "apiService-jRd2oflj.js",
+      "type": ".js",
+      "raw": 50982,
+      "gzip": 18932
+    },
+    {
+      "name": "vendor-toast-gTXdoVr0.js",
+      "type": ".js",
+      "raw": 33588,
+      "gzip": 9366
+    },
+    {
+      "name": "vendor-query-CWA-jsU6.js",
+      "type": ".js",
+      "raw": 28910,
+      "gzip": 8909
+    },
+    {
+      "name": "PaymentManagement-DBn2e1Xm.js",
+      "type": ".js",
+      "raw": 27601,
+      "gzip": 9486
+    },
+    {
+      "name": "CheckoutManagement-Ds8b2Meq.js",
+      "type": ".js",
+      "raw": 26700,
+      "gzip": 10175
+    },
+    {
+      "name": "Booking-Dd4o_ZZo.js",
+      "type": ".js",
+      "raw": 26204,
+      "gzip": 9259
+    }
+  ],
+  "assetsAtLeast300KB": [
+    {
+      "name": "Lapang F2-Cvxf6xqs.webp",
+      "bytes": 584506
+    }
+  ],
+  "sourceMaps": 0,
+  "secretPatternHits": []
+}

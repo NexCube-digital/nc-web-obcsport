@@ -1,0 +1,65 @@
+{
+  "preview": "http://localhost:4173/",
+  "loadtest": [
+    {
+      "tabs": 20,
+      "success": 20,
+      "failed": 0,
+      "loadMs": {
+        "avg": 2127.8749999821184,
+        "p50": 1653.1999999284744,
+        "p95": 3112.399999976158,
+        "p99": 6353.200000047684,
+        "max": 6353.200000047684
+      },
+      "browserJsHeapBytes": 82404087,
+      "pagesWithHeap": 20
+    },
+    {
+      "tabs": 50,
+      "success": 50,
+      "failed": 0,
+      "loadMs": {
+        "avg": 5365.785999996662,
+        "p50": 5584.399999976158,
+        "p95": 11602.600000023842,
+        "p99": 11720.899999976158,
+        "max": 11720.899999976158
+      },
+      "browserJsHeapBytes": 185816660,
+      "pagesWithHeap": 50
+    },
+    {
+      "tabs": 100,
+      "success": 98,
+      "failed": 2,
+      "loadMs": {
+        "avg": 14489.250000008515,
+        "p50": 15269.700000047684,
+        "p95": 18572.200000047684,
+        "p99": 18687.100000023842,
+        "max": 18687.100000023842
+      },
+      "browserJsHeapBytes": 302878236,
+      "pagesWithHeap": 100
+    }
+  ],
+  "stress": {
+    "slow4g": {
+      "scenario": "Slow 4G",
+      "lcpMs": 2376
+    },
+    "cpu4x": {
+      "scenario": "CPU slowdown 4x",
+      "lcpMs": 600
+    }
+  },
+  "memoryLeak": {
+    "navigations": 60,
+    "heapBeforeBytes": 2587702,
+    "heapAfter30Bytes": 4767407,
+    "heapAfter60Bytes": 5320075,
+    "deltaFirst30Bytes": 2179705,
+    "deltaSecond30Bytes": 552668
+  }
+}

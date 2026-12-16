@@ -1,7 +1,15 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { ChevronDown, Globe, ShoppingCart, UserRound } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import { changeAppLanguage } from '../../i18n'
+import { useAuth } from '../../hooks/useAuth'
+import { getImageUrl } from '../../utils/imageUrl'
+import { cartService, removeBackendCartItem, syncBackendCart } from '../../services/cart'
 import NotificationDropdown from './NotificationDropdown'
+import { timeToMinutes } from '../../utils/orders/checkoutDateUtils'
+import { getInitials as getUserInitials } from '../../utils/formatters'
 
 const CartModal = lazy(() => import('../ui/CartModal'))
 
@@ -19,7 +27,7 @@ type MobileHeaderVariant = 'greeting' | 'title' | 'back'
 
 interface MobileHeaderProps {
   variant?: MobileHeaderVariant
-  userName?: string // TODO: ganti default ini dengan nama user dari auth context / API
+  userName?: string
   profileImage?: string
   title?: string // dipakai oleh variant 'title'
   backLabel?: string // dipakai oleh variant 'back'
@@ -39,16 +47,6 @@ const LANGUAGES: LanguageOption[] = [
   { code: 'IND', label: 'Indonesia' },
   { code: 'ENG', label: 'English' },
 ]
-
-function getUserInitials(name: string): string {
-  return name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('')
-}
 
 /* Atribut dasar untuk semua ikon SVG */
 const iconProps: React.SVGProps<SVGSVGElement> = {
@@ -85,7 +83,7 @@ const ShareIcon = () => (
 const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
   {
     id: 'home',
-    label: 'Home',
+    label: 'common.home',
     href: '/home',
     icon: (
       <svg {...iconProps}>
@@ -95,7 +93,7 @@ const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
   },
   {
     id: 'sewa-event',
-    label: 'Sewa Event',
+    label: 'common.eventRental',
     href: '/event',
     icon: (
       <svg {...iconProps}>
@@ -106,7 +104,7 @@ const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
   },
   {
     id: 'membership',
-    label: 'Membership',
+    label: 'common.membership',
     href: '/membership',
     icon: (
       <svg {...iconProps}>
@@ -117,7 +115,7 @@ const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
   },
   {
     id: 'profil',
-    label: 'Profil',
+    label: 'common.profile',
     href: '/profil-mobile',
     icon: <UserRound size={24} strokeWidth={1.8} aria-hidden="true" />,
   },
@@ -125,10 +123,10 @@ const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
 
 function MobileHeader({
   variant = 'greeting',
-  userName = 'Budiman Santoso',
+  userName,
   profileImage,
   title = '',
-  backLabel = 'Kembali',
+  backLabel,
   backTo,
   onShare,
   showShare = false,
@@ -137,9 +135,15 @@ function MobileHeader({
 }: MobileHeaderProps) {
   const location = useLocation()
   const navigate = useNavigate()
-  const [activeLanguage, setActiveLanguage] = useState(LANGUAGES[0])
+  const { t, i18n } = useTranslation()
+  const { user } = useAuth()
+  const displayName = user?.name ?? userName ?? t('common.myAccount')
+  const displayImage = profileImage ?? user?.avatarUrl
+  const resolvedBackLabel = backLabel ?? t('common.back')
+  const activeLanguage = i18n.resolvedLanguage?.startsWith('en') ? LANGUAGES[1] : LANGUAGES[0]
   const [isLanguageMenuOpen, setIsLanguageMenuOpen] = useState(false)
   const [isCartOpen, setIsCartOpen] = useState(false)
+  const [cartItems, setCartItems] = useState(() => cartService.getItems())
   const languageMenuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -154,6 +158,14 @@ function MobileHeader({
     document.addEventListener('pointerdown', handleOutsideClick)
     return () => document.removeEventListener('pointerdown', handleOutsideClick)
   }, [isLanguageMenuOpen])
+
+  useEffect(() => {
+    const unsubscribe = cartService.subscribe(() => setCartItems(cartService.getItems()))
+    syncBackendCart()
+      .then(setCartItems)
+      .catch(() => setCartItems(cartService.getItems()))
+    return unsubscribe
+  }, [])
 
   const handleBack = () => {
     if (backTo) navigate(backTo)
@@ -188,26 +200,26 @@ function MobileHeader({
           <div className="flex h-[72px] items-center justify-between gap-2">
             <Link
               to="/pengaturan"
-              aria-label={`Buka pengaturan profil ${userName}`}
+              aria-label={t('common.profileSettings', { name: displayName })}
               className="flex min-w-0 items-center gap-2 rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#004000]"
             >
               <div
                 role="img"
-                aria-label={`Foto profil ${userName}`}
+                aria-label={t('common.profilePhoto', { name: displayName })}
                 className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#404F14] font-heading text-xs font-bold text-white"
               >
-                {profileImage ? (
-                  <img src={profileImage} alt="" className="h-full w-full object-cover" />
+                {displayImage ? (
+                  <img src={getImageUrl(displayImage) || ''} alt="" className="h-full w-full object-cover" />
                 ) : (
-                  <span aria-hidden="true">{getUserInitials(userName)}</span>
+                  <span aria-hidden="true">{getUserInitials(displayName)}</span>
                 )}
               </div>
               <div className="flex min-w-0 flex-col leading-tight">
                 <span className="text-[10px] font-heading font-normal text-[#6B6B6B] min-[360px]:text-xs">
-                  Selamat Datang,
+                  {t('common.welcome')}
                 </span>
                 <span className="truncate text-sm font-heading font-semibold text-[#121212] min-[360px]:text-base">
-                  {userName}
+                  {displayName}
                 </span>
               </div>
             </Link>
@@ -217,7 +229,7 @@ function MobileHeader({
                 <button
                   type="button"
                   onClick={() => setIsLanguageMenuOpen((open) => !open)}
-                  aria-label={`Bahasa ${activeLanguage.label}`}
+                  aria-label={`${t('common.chooseLanguage')}: ${activeLanguage.label}`}
                   aria-haspopup="listbox"
                   aria-expanded={isLanguageMenuOpen}
                   className="flex h-9 items-center gap-1 rounded-full px-1.5 text-[10px] font-heading font-semibold text-[#343133] transition-colors hover:bg-[#F1F4EA] min-[360px]:gap-1.5 min-[360px]:px-2 min-[360px]:text-xs"
@@ -232,7 +244,7 @@ function MobileHeader({
                 {isLanguageMenuOpen && (
                   <ul
                     role="listbox"
-                    aria-label="Pilih bahasa"
+                    aria-label={t('common.chooseLanguage')}
                     className="absolute right-0 top-full z-50 mt-2 w-36 rounded-lg border border-[#E5E5E5] bg-white py-1 shadow-lg"
                   >
                     {LANGUAGES.map((language) => (
@@ -242,7 +254,7 @@ function MobileHeader({
                           role="option"
                           aria-selected={language.code === activeLanguage.code}
                           onClick={() => {
-                            setActiveLanguage(language)
+                            void changeAppLanguage(language.code === 'ENG' ? 'en' : 'id')
                             setIsLanguageMenuOpen(false)
                           }}
                           className={`w-full px-3 py-2 text-left text-xs font-heading hover:bg-[#FDFCF7] ${
@@ -262,12 +274,17 @@ function MobileHeader({
               <button
                 type="button"
                 onClick={() => setIsCartOpen(true)}
-                aria-label="Keranjang"
+                aria-label={t('common.cart')}
                 aria-haspopup="dialog"
                 aria-expanded={isCartOpen}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#404F14] transition-colors hover:bg-[#F1F4EA] hover:text-[#004000]"
+                className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#404F14] transition-colors hover:bg-[#F1F4EA] hover:text-[#004000]"
               >
                 <ShoppingCart size={19} strokeWidth={1.8} aria-hidden="true" />
+                {cartItems.length > 0 && (
+                  <span className="absolute right-0 top-0 grid min-h-4 min-w-4 -translate-y-1/3 translate-x-1/3 place-items-center rounded-full bg-[#9AAD3E] px-1 text-[9px] font-bold leading-none text-white" aria-label={t('common.bookingsInCart', { count: cartItems.length })}>
+                    {cartItems.length > 99 ? '99+' : cartItems.length}
+                  </span>
+                )}
               </button>
 
               <NotificationDropdown />
@@ -283,7 +300,7 @@ function MobileHeader({
             <button
               type="button"
               onClick={handleBack}
-              aria-label="Kembali"
+              aria-label={t('common.back')}
               className="-ml-1 p-1 text-[#004000] shrink-0"
             >
               <ChevronLeftIcon />
@@ -301,7 +318,7 @@ function MobileHeader({
               <button
                 type="button"
                 onClick={handleShare}
-                aria-label="Bagikan"
+                aria-label={t('common.share')}
                 className="-mr-1 shrink-0 p-1 text-[#121212]"
               >
                 <ShareIcon />
@@ -318,17 +335,17 @@ function MobileHeader({
             <button
               type="button"
               onClick={handleBack}
-              aria-label={backLabel}
+              aria-label={resolvedBackLabel}
               className="-ml-1 flex items-center gap-2 p-1 text-[#004000]"
             >
               <ArrowLeftIcon />
-              <span className="text-base font-heading font-bold">{backLabel}</span>
+              <span className="text-base font-heading font-bold">{resolvedBackLabel}</span>
             </button>
 
             <button
               type="button"
               onClick={handleShare}
-              aria-label="Bagikan"
+              aria-label={t('common.share')}
               className="-mr-1 p-1 text-[#121212]"
             >
               <ShareIcon />
@@ -339,7 +356,7 @@ function MobileHeader({
 
       {showBottomNav && (
         <nav
-          aria-label="Navigasi utama"
+          aria-label={t('common.primaryNavigation')}
           className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#E5E5E5] pb-[env(safe-area-inset-bottom)]"
         >
           <ul className="flex items-stretch justify-between px-2">
@@ -357,7 +374,7 @@ function MobileHeader({
                     }`}
                   >
                     {item.icon}
-                    <span className="whitespace-nowrap">{item.label}</span>
+                    <span className="whitespace-nowrap">{t(item.label)}</span>
                   </Link>
                 </li>
               )
@@ -368,7 +385,40 @@ function MobileHeader({
 
       {isCartOpen && (
         <Suspense fallback={null}>
-          <CartModal isOpen onClose={() => setIsCartOpen(false)} />
+          <CartModal
+            isOpen
+            items={cartItems}
+            onClose={() => setIsCartOpen(false)}
+            onRemove={async (id) => {
+              try {
+                await removeBackendCartItem(id)
+                const items = await syncBackendCart()
+                setCartItems(items)
+                toast.success(t('common.cartItemRemoved'))
+              } catch (error) {
+                toast.error(error instanceof Error ? error.message : t('common.cartItemRemoveFailed'))
+              }
+            }}
+            onCheckout={(items) => {
+              const firstItem = items[0]
+              if (!firstItem?.resourceId || !firstItem.bookingDate || !firstItem.startTime || !firstItem.endTime || !firstItem.sportType) return
+              setIsCartOpen(false)
+              navigate('/payment', {
+                state: {
+                  resourceId: firstItem.resourceId,
+                  sportType: firstItem.sportType,
+                  bookingDate: firstItem.bookingDate,
+                  facility: { id: firstItem.resourceId, name: firstItem.facilityName },
+                  date: firstItem.bookingDate,
+                  time: firstItem.startTime,
+                  endTime: firstItem.endTime,
+                  total: firstItem.price,
+                  durationMinutes: ((timeToMinutes(firstItem.endTime) - timeToMinutes(firstItem.startTime)) || 60),
+                  cartItems: items,
+                },
+              })
+            }}
+          />
         </Suspense>
       )}
     </>
