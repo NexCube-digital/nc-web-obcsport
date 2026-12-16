@@ -25,7 +25,7 @@ jobs:
     if: >-
       github.ref == 'refs/heads/staging' ||
       (github.event_name == 'workflow_dispatch' && inputs.environment == 'staging')
-    environment: staging
+    environment: Staging
     runs-on: ubuntu-latest
 
     steps:
@@ -102,7 +102,7 @@ jobs:
     if: >-
       github.ref == 'refs/heads/production' ||
       (github.event_name == 'workflow_dispatch' && inputs.environment == 'production')
-    environment: production
+    environment: Production
     runs-on: ubuntu-latest
 
     steps:
