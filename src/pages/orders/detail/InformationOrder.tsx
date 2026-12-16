@@ -8,13 +8,15 @@ import { getApiErrorMessage } from '../../../services/apiService'
 import { getMembershipDetail } from '../../../services/membershipService'
 import { useTranslation } from 'react-i18next'
 import {
-  deriveOrderPaymentValues,
-  formatRupiah,
-  isPaidBooking,
   MobileOrderStatusView,
   PaidOrderView,
   PaymentCountdown,
 } from './InformationOrderParts'
+import {
+  deriveOrderPaymentValues,
+  formatRupiah,
+  isPaidBooking,
+} from './orderPaymentUtils'
 
 /* Tipe data  */
 interface InformationState {

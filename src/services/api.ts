@@ -3,6 +3,29 @@ import { getStoredAccessToken, saveUser, clearUser } from '../utils/auth';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
+export interface CustomerProfile {
+  id?: string;
+  name?: string;
+  username?: string | null;
+  email?: string;
+  phone?: string | null;
+  bio?: string | null;
+  avatarUrl?: string | null;
+}
+
+export interface AuthCustomerPayload {
+  accessToken?: string;
+  refreshToken?: string;
+  customer?: {
+    name: string;
+    email: string;
+  };
+}
+
+export interface ApiEnvelopeOrDirect<T> {
+  data?: { data?: T } & T;
+}
+
 class SportApiClient {
   private client: AxiosInstance;
   private token: string | null = null;
@@ -81,8 +104,8 @@ class SportApiClient {
   // AUTH
   // ===========================================================================
 
-  public async login(email: string, password: string): Promise<any> {
-    const data: any = await this.client.post('/auth/customer/login', { email, password });
+  public async login(email: string, password: string): Promise<AuthCustomerPayload> {
+    const data = await this.client.post<unknown, AuthCustomerPayload>('/auth/customer/login', { email, password });
     if (data.accessToken) {
       this.setToken(data.accessToken, data.refreshToken);
     }
@@ -95,8 +118,8 @@ class SportApiClient {
     return data;
   }
 
-  public async register(payload: { email: string; password: string; name: string; phone?: string }): Promise<any> {
-    const data: any = await this.client.post('/auth/customer/register', payload);
+  public async register(payload: { email: string; password: string; name: string; phone?: string }): Promise<AuthCustomerPayload> {
+    const data = await this.client.post<unknown, AuthCustomerPayload>('/auth/customer/register', payload);
     if (data.accessToken) {
       this.setToken(data.accessToken, data.refreshToken);
     }
@@ -109,8 +132,8 @@ class SportApiClient {
     return data;
   }
 
-  public async loginWithGoogle(idToken: string): Promise<any> {
-    const data: any = await this.client.post('/auth/customer/google', { idToken });
+  public async loginWithGoogle(idToken: string): Promise<AuthCustomerPayload> {
+    const data = await this.client.post<unknown, AuthCustomerPayload>('/auth/customer/google', { idToken });
     if (data.accessToken) {
       this.setToken(data.accessToken, data.refreshToken);
     }
@@ -123,11 +146,11 @@ class SportApiClient {
     return data;
   }
 
-  public async forgotPassword(email: string): Promise<any> {
+  public async forgotPassword(email: string): Promise<unknown> {
     return this.client.post('/auth/customer/forgot-password', { email });
   }
 
-  public async resetPassword(token: string, newPassword: string): Promise<any> {
+  public async resetPassword(token: string, newPassword: string): Promise<unknown> {
     return this.client.post('/auth/customer/reset-password', { token, newPassword });
   }
 
@@ -139,32 +162,32 @@ class SportApiClient {
   // CUSTOMER PROFILE
   // ===========================================================================
 
-  public async getProfile(): Promise<any> {
+  public async getProfile(): Promise<ApiEnvelopeOrDirect<CustomerProfile> & CustomerProfile> {
     return this.client.get('/customer/profile');
   }
 
-  public async updateProfile(payload: { name?: string; username?: string | null; phone?: string | null; bio?: string | null }): Promise<any> {
-    const updated: any = await this.client.put('/customer/profile', payload);
+  public async updateProfile(payload: { name?: string; username?: string | null; phone?: string | null; bio?: string | null }): Promise<CustomerProfile> {
+    const updated = await this.client.put<unknown, CustomerProfile>('/customer/profile', payload);
     if (updated.name || updated.email) {
       saveUser({
-        name: updated.name,
-        email: updated.email,
+        name: updated.name ?? '',
+        email: updated.email ?? '',
       });
     }
     return updated;
   }
 
-  public async uploadAvatar(file: File): Promise<any> {
+  public async uploadAvatar(file: File): Promise<unknown> {
     const formData = new FormData();
     formData.append('photo', file);
     return this.client.post('/customer/avatar', formData);
   }
 
-  public async deleteAvatar(): Promise<any> {
+  public async deleteAvatar(): Promise<unknown> {
     return this.client.delete('/customer/avatar');
   }
 
-  public async changePassword(currentPassword: string, newPassword: string): Promise<any> {
+  public async changePassword(currentPassword: string, newPassword: string): Promise<unknown> {
     return this.client.put('/customer/password', { currentPassword, newPassword });
   }
 
@@ -172,12 +195,12 @@ class SportApiClient {
   // SPORTS RESOURCES & AVAILABILITY
   // ===========================================================================
 
-  public async getResources(sportType?: string): Promise<any> {
+  public async getResources(sportType?: string): Promise<unknown> {
     const params = sportType ? { sportType } : {};
     return this.client.get('/sports/resources', { params });
   }
 
-  public async getAvailability(resourceId: string, date: string): Promise<any> {
+  public async getAvailability(resourceId: string, date: string): Promise<unknown> {
     return this.client.get('/sports/availability', {
       params: { resourceId, date },
     });
@@ -189,7 +212,7 @@ class SportApiClient {
     startMinute: number;
     endMinute: number;
     sportType?: string;
-  }): Promise<any> {
+  }): Promise<unknown> {
     return this.client.post('/sports/pricing/calculate', payload);
   }
 
@@ -204,15 +227,15 @@ class SportApiClient {
     endMinute: number;
     sportType: string;
     notes?: string;
-  }): Promise<any> {
+  }): Promise<unknown> {
     return this.client.post('/sports/bookings', payload);
   }
 
-  public async getBooking(id: string): Promise<any> {
+  public async getBooking(id: string): Promise<unknown> {
     return this.client.get(`/sports/bookings/${id}`);
   }
 
-  public async cancelBooking(id: string, reason?: string): Promise<any> {
+  public async cancelBooking(id: string, reason?: string): Promise<unknown> {
     return this.client.post(`/sports/bookings/${id}/cancel`, { cancellationReason: reason });
   }
 
@@ -220,11 +243,11 @@ class SportApiClient {
   // REVIEWS & RATINGS
   // ===========================================================================
 
-  public async getResourceReviews(resourceId: string, params?: { page?: number; limit?: number; rating?: number; category?: string }): Promise<any> {
+  public async getResourceReviews(resourceId: string, params?: { page?: number; limit?: number; rating?: number; category?: string }): Promise<unknown> {
     return this.client.get(`/sports/resources/${resourceId}/reviews`, { params });
   }
 
-  public async createReview(resourceId: string, payload: { rating: number; comment: string; category?: string; bookingId?: string; photos?: string[] }): Promise<any> {
+  public async createReview(resourceId: string, payload: { rating: number; comment: string; category?: string; bookingId?: string; photos?: string[] }): Promise<unknown> {
     return this.client.post(`/sports/resources/${resourceId}/reviews`, payload);
   }
 
@@ -232,7 +255,7 @@ class SportApiClient {
   // NOTIFICATIONS
   // ===========================================================================
 
-  public async getNotifications(page: number = 1, limit: number = 15): Promise<any> {
+  public async getNotifications(page: number = 1, limit: number = 15): Promise<ApiEnvelopeOrDirect<unknown>> {
     return this.client.get('/customer/notifications', { params: { page, limit } });
   }
 
@@ -240,11 +263,11 @@ class SportApiClient {
     return this.client.get('/customer/notifications/unread-count');
   }
 
-  public async markNotificationAsRead(id: string): Promise<any> {
+  public async markNotificationAsRead(id: string): Promise<unknown> {
     return this.client.patch(`/customer/notifications/${id}/read`);
   }
 
-  public async markAllNotificationsAsRead(): Promise<any> {
+  public async markAllNotificationsAsRead(): Promise<unknown> {
     return this.client.patch('/customer/notifications/read-all');
   }
 }

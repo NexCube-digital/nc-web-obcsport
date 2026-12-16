@@ -109,7 +109,15 @@ function Navbar({
   // State dropdown bahasa dan menu user
   const activeLang = i18n.resolvedLanguage?.startsWith('en') ? LANGUAGES[1] : LANGUAGES[0]
   const [isLangOpen, setIsLangOpen] = useState(false)
-  const [isUserOpen, setIsUserOpen] = useState(false)
+  const [userOpenPath, setUserOpenPath] = useState<string | null>(null)
+  const isUserOpen = userOpenPath === location.pathname
+  const setIsUserOpen = (open: boolean | ((prev: boolean) => boolean)) => {
+    setUserOpenPath((prev) => {
+      const currentlyOpen = prev === location.pathname
+      const next = typeof open === 'function' ? open(currentlyOpen) : open
+      return next ? location.pathname : null
+    })
+  }
   const [isCartOpen, setIsCartOpen] = useState(false)
   const [cartItems, setCartItems] = useState(() => cartService.getItems())
   const langMenuRef = useRef<HTMLDivElement>(null)
@@ -153,11 +161,6 @@ function Navbar({
       document.removeEventListener('keydown', handleEscape)
     }
   }, [isUserOpen])
-
-  /* Tutup dropdown profil setiap pindah halaman */
-  useEffect(() => {
-    setIsUserOpen(false)
-  }, [location.pathname])
 
   useEffect(() => {
     const unsubscribe = cartService.subscribe(() => setCartItems(cartService.getItems()))

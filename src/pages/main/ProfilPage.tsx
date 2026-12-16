@@ -46,7 +46,7 @@ function ProfilePage() {
           if (profile.email) setEmail(profile.email)
           if (profile.avatarUrl) setPhotoUrl(profile.avatarUrl)
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error('Failed to load profile:', err)
       }
     }
@@ -66,8 +66,9 @@ function ProfilePage() {
         bio: bio || undefined,
       })
       toast.success(t('account.profileUpdated'))
-    } catch (err: any) {
-      const msg = err.response?.data?.error?.message || err.message || t('account.updateProfileFailed')
+    } catch (err: unknown) {
+      const apiErr = err as { response?: { data?: { error?: { message?: string } } }; message?: string }
+      const msg = apiErr.response?.data?.error?.message || apiErr.message || t('account.updateProfileFailed')
       toast.error(msg)
     } finally {
       setIsSaving(false)

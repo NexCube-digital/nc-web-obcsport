@@ -132,7 +132,7 @@ export async function markAllNotificationsAsRead(): Promise<MarkAllAsReadRespons
  */
 export function getNotificationErrorMessage(error: unknown, fallback: string = 'Gagal memuat notifikasi'): string {
   if (error instanceof Error && 'response' in error) {
-    const apiError = error as any
+    const apiError = error as { response?: { data?: { message?: string } }; message?: string }
     return apiError.response?.data?.message || apiError.message || fallback
   }
   return fallback

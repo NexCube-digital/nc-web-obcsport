@@ -59,8 +59,9 @@ function ResetPassword() {
       setIsSubmitted(true)
       toast.success(t('resetPassword.success'))
       setTimeout(() => navigate('/login'), 2000)
-    } catch (err: any) {
-      const msg = err.response?.data?.error?.message || err.message || t('resetPassword.failed')
+    } catch (err: unknown) {
+      const apiErr = err as { response?: { data?: { error?: { message?: string } } }; message?: string }
+      const msg = apiErr.response?.data?.error?.message || apiErr.message || t('resetPassword.failed')
       toast.error(msg)
     } finally {
       setIsLoading(false)
