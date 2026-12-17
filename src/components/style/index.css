@@ -55,15 +55,6 @@
   box-sizing: border-box;
 }
 
-@keyframes hero-fade {
-  from {
-    opacity: 0.72;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 @keyframes hero-progress-fill {
   from {
     transform: scaleX(0);
@@ -73,18 +64,8 @@
   }
 }
 
-.hero-anim {
-  animation: hero-fade 700ms ease-in-out;
-}
-
 .hero-crossfade {
   transition: opacity 700ms ease-in-out;
-}
-
-@media (max-width: 767px) {
-  .hero-anim {
-    animation: none;
-  }
 }
 
 .hero-progress {
@@ -92,10 +73,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-anim {
-    animation: none;
-  }
-
   .hero-progress {
     animation: none;
   }

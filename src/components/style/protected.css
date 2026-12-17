@@ -1,9 +1,0 @@
-@import "./index.css";
-@import "tailwindcss" source(none);
-
-@source "../../pages/main";
-@source "../../pages/account";
-@source "../../pages/orders";
-@source "../layout";
-@source "../animation";
-@source "../ui";

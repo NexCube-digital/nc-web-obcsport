@@ -1,4 +1,14 @@
+@import "./index.css";
 @import "tailwindcss" source(none);
 
 @source "../../App.tsx";
 @source "../ui/ErrorState.tsx";
+@source "../../pages/auth";
+@source "../../pages/LandingPage.tsx";
+@source "../../pages/landing";
+@source "../../pages/main";
+@source "../../pages/account";
+@source "../../pages/orders";
+@source "../animation";
+@source "../layout";
+@source "../ui";

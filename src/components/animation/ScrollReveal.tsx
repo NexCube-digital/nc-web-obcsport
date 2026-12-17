@@ -11,7 +11,6 @@ function ScrollReveal({ children, className = '', delay = 0 }: ScrollRevealProps
 	const shouldSkipAnimation =
 		typeof window !== 'undefined' &&
 		(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
-			window.matchMedia?.('(max-width: 767px)').matches ||
 			!('IntersectionObserver' in window))
 	const [isVisible, setIsVisible] = useState(shouldSkipAnimation)
 
@@ -44,7 +43,7 @@ function ScrollReveal({ children, className = '', delay = 0 }: ScrollRevealProps
 	return (
 		<div
 			ref={sectionRef}
-			className={`transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none motion-reduce:transform-none ${
+			className={`transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:transform-none ${
 				isVisible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
 			} ${className}`}
 			style={{ transitionDelay: isVisible ? `${delay}ms` : undefined }}
