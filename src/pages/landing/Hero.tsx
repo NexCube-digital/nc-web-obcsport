@@ -71,7 +71,7 @@ function HeroImageStack({
 						decoding="async"
 						width={dimensions[slide].width}
 						height={dimensions[slide].height}
-						className={`${isIncoming || transitionId > 0 ? '' : 'hero-anim'} hero-crossfade ${isIncoming ? incomingClassName : imageClassName}`}
+						className={`hero-crossfade ${isIncoming ? incomingClassName : imageClassName}`}
 						style={{ opacity: isVisible ? 1 : 0 }}
 						onLoad={isIncoming ? () => {
 							if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {

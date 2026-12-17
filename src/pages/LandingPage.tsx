@@ -1,5 +1,5 @@
-import '../components/style/public.css'
 import { lazy, useEffect, useState } from 'react'
+import ScrollReveal from '../components/animation/ScrollReveal'
 import Navbar from '../components/layout/LandingNavbar'
 import BtnStart from '../components/ui/BtnStart'
 import DeferredSection from '../components/layout/DeferredSection'
@@ -42,7 +42,9 @@ function LandingPage() {
       <div className="min-h-screen overflow-x-clip bg-[#FDFCF7] font-body text-[#343133]">
         <Navbar />
 
-        <Hero />
+        <ScrollReveal>
+          <Hero />
+        </ScrollReveal>
 
         <DeferredSection
           placeholderClassName="min-h-[280px] sm:min-h-[320px]"
