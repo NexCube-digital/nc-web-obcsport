@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Clock3, MapPin, RefreshCw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import ScrollReveal from '../../../components/animation/ScrollReveal'
 import LandingNavbar from '../../../components/layout/LandingNavbar'
 import { isPastSlot } from '../../../utils/orders/checkoutDateUtils'
 import type { FacilityAvailability, SportsFacility } from '../../../services/facilityService'
@@ -61,19 +62,22 @@ export default function BookingDesktopView({
     <div className="min-h-screen bg-[#FDFCF7] font-body text-[#343133]">
       <LandingNavbar />
       <main>
-        <section className="border-b border-[#DDE5D5] bg-[#F3F6EE] px-4 py-8 sm:px-6 sm:py-12">
-          <div className="mx-auto max-w-[1200px]">
-            <p className="font-heading text-[11px] font-bold uppercase tracking-[0.18em] text-[#62751E]">OBC Sport Center</p>
-            <h1 className="mt-2 font-heading text-2xl font-bold leading-tight text-[#243523] sm:text-3xl">
-              {t('bookingPage.title')}
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-[#59635A]">
-              {t('bookingPage.subtitle')}
-            </p>
-          </div>
-        </section>
+        <ScrollReveal>
+          <section className="border-b border-[#DDE5D5] bg-[#F3F6EE] px-4 py-8 sm:px-6 sm:py-12">
+            <div className="mx-auto max-w-[1200px]">
+              <p className="font-heading text-[11px] font-bold uppercase tracking-[0.18em] text-[#62751E]">OBC Sport Center</p>
+              <h1 className="mt-2 font-heading text-2xl font-bold leading-tight text-[#243523] sm:text-3xl">
+                {t('bookingPage.title')}
+              </h1>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-[#59635A]">
+                {t('bookingPage.subtitle')}
+              </p>
+            </div>
+          </section>
+        </ScrollReveal>
 
-        <section className="mx-auto grid max-w-[1200px] items-start gap-5 px-4 py-7 sm:px-6 sm:py-9 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-7">
+        <ScrollReveal delay={120}>
+          <section className="mx-auto grid max-w-[1200px] items-start gap-5 px-4 py-7 sm:px-6 sm:py-9 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-7">
           <Suspense fallback={<div aria-hidden="true" className="h-[520px] rounded-lg border border-[#D8E1D2] bg-white" />}>
             <Kalender selectedDate={selectedDate} onSelectDate={onSelectDate} />
           </Suspense>
@@ -208,7 +212,8 @@ export default function BookingDesktopView({
               </div>
             )}
           </div>
-        </section>
+          </section>
+        </ScrollReveal>
       </main>
       <Suspense fallback={null}>
         <LandingFooter />

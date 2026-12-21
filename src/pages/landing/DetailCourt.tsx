@@ -1,4 +1,3 @@
-import '../../components/style/public.css'
 import { useEffect, useState } from "react";
 import {
   ArrowLeft,

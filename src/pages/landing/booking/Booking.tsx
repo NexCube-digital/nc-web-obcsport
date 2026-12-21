@@ -1,4 +1,3 @@
-import '../../../components/style/booking.css'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getTodayKey } from '../../../utils/orders/checkoutDateUtils'

@@ -1,4 +1,0 @@
-@import "./index.css";
-@import "tailwindcss" source(none);
-
-@source "../../pages/landing/booking/Modal.tsx";

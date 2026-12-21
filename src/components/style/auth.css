@@ -1,6 +1,0 @@
-@import "./index.css";
-@import "tailwindcss" source(none);
-
-@source "../../pages/auth";
-@source "../animation";
-@source "../ui/ErrorState.tsx";

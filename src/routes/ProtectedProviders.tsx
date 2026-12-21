@@ -1,4 +1,3 @@
-import '../components/style/protected.css'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 
