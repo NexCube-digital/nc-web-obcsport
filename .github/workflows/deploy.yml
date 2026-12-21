@@ -26,6 +26,12 @@ jobs:
       github.ref == 'refs/heads/staging' ||
       (github.event_name == 'workflow_dispatch' && inputs.environment == 'staging')
     environment: staging
+    env:
+      VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+      VITE_MIDTRANS_CLIENT_KEY: ${{ vars.VITE_MIDTRANS_CLIENT_KEY }}
+      VITE_MIDTRANS_IS_PRODUCTION: ${{ vars.VITE_MIDTRANS_IS_PRODUCTION }}
+      VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+      VITE_COMPRO_APP_URL: ${{ vars.VITE_COMPRO_APP_URL }}
     runs-on: ubuntu-latest
 
     steps:
@@ -40,6 +46,15 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Check build-time variables
+        run: |
+          for name in VITE_API_BASE_URL VITE_MIDTRANS_CLIENT_KEY VITE_MIDTRANS_IS_PRODUCTION VITE_GOOGLE_CLIENT_ID VITE_COMPRO_APP_URL; do
+            value="${!name:-}"
+            if [ -z "$value" ]; then
+              echo "::warning::$name kosong. Cek GitHub Environment variables sebelum deploy."
+            fi
+          done
 
       - name: Lint
         run: npm run lint
@@ -65,6 +80,14 @@ jobs:
           FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR }}
           FTP_PROTOCOL: ${{ vars.FTP_PROTOCOL || 'ftp' }}
         run: |
+          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USERNAME" ] || [ -z "$LFTP_PASSWORD" ]; then
+            echo "::error::FTP credentials belum lengkap. Cek GitHub Environment secrets."
+            exit 1
+          fi
+          if [ -z "$FTP_SERVER_DIR" ] || [ "$FTP_SERVER_DIR" = "/" ]; then
+            echo "::error::FTP_SERVER_DIR kosong atau '/'. Menolak sync dengan --delete."
+            exit 1
+          fi
           SSL_FLAG=false
           if [ "$FTP_PROTOCOL" = "ftps" ]; then
             SSL_FLAG=true
@@ -118,12 +141,52 @@ jobs:
           git merge --no-ff origin/staging -m "chore(release): auto-merge staging into main after staging deploy"
           git push origin main
 
+  auto-promote-to-production:
+    name: Auto-Promote Staging into Production
+    if: github.ref == 'refs/heads/staging'
+    needs: [deploy-staging]
+    permissions:
+      contents: write
+      actions: write
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout production branch
+        uses: actions/checkout@v4
+        with:
+          ref: production
+          fetch-depth: 0
+
+      - name: Configure Git bot identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Merge staging into production
+        run: |
+          git fetch origin staging production
+          git checkout -B production origin/production
+          git merge --no-ff --no-edit origin/staging -m "chore(release): auto-promote staging to production after staging deploy"
+          git push origin production
+
+      - name: Trigger production deployment
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh workflow run deploy.yml --ref production -f environment=production
+
   deploy-production:
     name: Build & Deploy to Production
     if: >-
       github.ref == 'refs/heads/production' ||
       (github.event_name == 'workflow_dispatch' && inputs.environment == 'production')
     environment: Production
+    env:
+      VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+      VITE_MIDTRANS_CLIENT_KEY: ${{ vars.VITE_MIDTRANS_CLIENT_KEY }}
+      VITE_MIDTRANS_IS_PRODUCTION: ${{ vars.VITE_MIDTRANS_IS_PRODUCTION }}
+      VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+      VITE_COMPRO_APP_URL: ${{ vars.VITE_COMPRO_APP_URL }}
     runs-on: ubuntu-latest
 
     steps:
@@ -138,6 +201,15 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Check build-time variables
+        run: |
+          for name in VITE_API_BASE_URL VITE_MIDTRANS_CLIENT_KEY VITE_MIDTRANS_IS_PRODUCTION VITE_GOOGLE_CLIENT_ID VITE_COMPRO_APP_URL; do
+            value="${!name:-}"
+            if [ -z "$value" ]; then
+              echo "::warning::$name kosong. Cek GitHub Environment variables sebelum deploy."
+            fi
+          done
 
       - name: Lint
         run: npm run lint
@@ -163,6 +235,14 @@ jobs:
           FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR }}
           FTP_PROTOCOL: ${{ vars.FTP_PROTOCOL || 'ftp' }}
         run: |
+          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USERNAME" ] || [ -z "$LFTP_PASSWORD" ]; then
+            echo "::error::FTP credentials belum lengkap. Cek GitHub Environment secrets."
+            exit 1
+          fi
+          if [ -z "$FTP_SERVER_DIR" ] || [ "$FTP_SERVER_DIR" = "/" ]; then
+            echo "::error::FTP_SERVER_DIR kosong atau '/'. Menolak sync dengan --delete."
+            exit 1
+          fi
           SSL_FLAG=false
           if [ "$FTP_PROTOCOL" = "ftps" ]; then
             SSL_FLAG=true
