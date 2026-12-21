@@ -9,7 +9,7 @@ import { loadGoogleIdentity } from '../../utils/googleIdentity'
 const LoginMobileView = lazy(() => import('./LoginMobileView'))
 const LoginDesktopView = lazy(() => import('./LoginDesktopView'))
 
-const COMPRO_APP_URL = (import.meta.env.VITE_COMPRO_APP_URL || 'http://localhost:5174').replace(/\/+$/, '')
+const COMPRO_APP_URL = (import.meta.env.VITE_COMPRO_APP_URL || 'https://obcgroup.co.id').replace(/\/+$/, '')
 
 function getApiErrorMessage(error: unknown, fallback: string): string {
   if (!error || typeof error !== 'object') return fallback
