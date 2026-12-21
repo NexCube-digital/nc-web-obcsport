@@ -64,6 +64,9 @@ jobs:
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
         run: npm run build
 
+      - name: Patch CSP with runtime API origin
+        run: npm run patch:csp
+
       - name: Verify build output
         run: |
           test -f dist/index.html
@@ -218,6 +221,9 @@ jobs:
         env:
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
         run: npm run build
+
+      - name: Patch CSP with runtime API origin
+        run: npm run patch:csp
 
       - name: Verify build output
         run: |
