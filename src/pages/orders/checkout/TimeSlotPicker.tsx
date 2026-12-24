@@ -1,7 +1,10 @@
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { isPastSlot } from '../../../utils/orders/checkoutDateUtils'
 
 interface TimeSlotPickerProps {
   variant: 'desktop' | 'mobile'
+  selectedDate?: string | null
   isDateBooked: boolean
   bookedSlotsToday: string[]
   blockedSlotStatuses?: Record<string, string>
@@ -16,6 +19,7 @@ interface TimeSlotPickerProps {
   endTime: string
   maxSessionHours: number
   durationStepHours?: number
+  allowDurationChange?: boolean
   onToggleTime: (time: string) => void
   onChangeDuration: (durationMinutes: number) => void
   onConfirmSchedule?: () => void
@@ -24,6 +28,7 @@ interface TimeSlotPickerProps {
 
 function TimeSlotPicker({
   variant,
+  selectedDate,
   isDateBooked,
   bookedSlotsToday,
   blockedSlotStatuses,
@@ -38,19 +43,25 @@ function TimeSlotPicker({
   endTime,
   maxSessionHours,
   durationStepHours = 1,
+  allowDurationChange = true,
   onToggleTime,
   onChangeDuration,
   onConfirmSchedule,
   onResetSearch,
 }: TimeSlotPickerProps) {
   const { t } = useTranslation()
+  const [currentTime, setCurrentTime] = useState(() => new Date())
+  useEffect(() => {
+    const timer = window.setInterval(() => setCurrentTime(new Date()), 30_000)
+    return () => window.clearInterval(timer)
+  }, [])
   const timeSlots = availableTimeSlots ?? []
   const startTimeLabel = durationStepHours === 2 ? t('booking.chooseStartTimeTwoHour') : t('booking.chooseStartTime')
   const resolvedDurationLabel = durationLabel ?? t('booking.durationHours', { count: sessionCount })
   const availableSlotStyle = variant === 'mobile'
     ? 'border-[#E5E5E5] bg-white'
     : 'border-[#E5E5E5] bg-[#FDFCF7]'
-  const durationControl = (
+  const durationControl = allowDurationChange ? (
     <label className="mt-3 flex items-center justify-between gap-3 text-sm text-[#343133]">
       <span>{t('booking.duration')}</span>
       <select
@@ -65,6 +76,11 @@ function TimeSlotPicker({
         ))}
       </select>
     </label>
+  ) : (
+    <div className="mt-3 flex items-center justify-between gap-3 text-sm text-[#343133]">
+      <span>{t('booking.duration')}</span>
+      <strong className="font-heading text-[#265021]">{resolvedDurationLabel}</strong>
+    </div>
   )
   const statusLegend = (
     <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[#6F6B6E] md:text-xs">
@@ -91,20 +107,22 @@ function TimeSlotPicker({
           <div className="mt-3 grid grid-cols-3 gap-2.5 min-[600px]:grid-cols-[repeat(auto-fill,minmax(96px,1fr))] md:gap-3">
             {timeSlots.map((time) => {
               const isBooked = bookedSlotsToday.includes(time)
+              const isPast = Boolean(selectedDate && isPastSlot(selectedDate, time, currentTime))
               const slotStatus = blockedSlotStatuses?.[time]
               const isSelected = selectedStartTime === time
               let style = `${availableSlotStyle} text-[#121212]`
               if (isBooked) style = 'bg-[#FDE8E8] border-[#E02424] text-[#C00000]'
+              if (isPast) style = 'bg-[#F1F1F1] border-[#D4D4D4] text-[#9A9A9A]'
               if (isSelected) style = 'bg-[#CDF178] border-[#9AAD3E] text-[#404F14]'
 
               return (
                 <button
                   key={time}
                   type="button"
-                  disabled={isBooked}
-                  title={isBooked ? `Slot tidak tersedia${slotStatus ? ` (${slotStatus})` : ''}` : undefined}
-                  onClick={() => onToggleTime(time)}
-                  className={`h-10 min-w-0 rounded-md border text-xs font-heading font-bold transition-colors md:h-11 md:text-sm ${style} ${isBooked ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+                  disabled={isBooked || isPast}
+                  title={isPast ? 'Waktu sudah lewat' : isBooked ? `Slot tidak tersedia${slotStatus ? ` (${slotStatus})` : ''}` : undefined}
+                  onClick={() => { if (!isPast) onToggleTime(time) }}
+                  className={`h-10 min-w-0 rounded-md border text-xs font-heading font-bold transition-colors md:h-11 md:text-sm ${style} ${isBooked || isPast ? 'cursor-not-allowed' : 'cursor-pointer'}`}
                 >
                   {time}
                 </button>
@@ -150,14 +168,16 @@ function TimeSlotPicker({
       <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-2 md:gap-2.5">
           {timeSlots.map((time) => {
           const isBooked = bookedSlotsToday.includes(time)
+          const isPast = Boolean(selectedDate && isPastSlot(selectedDate, time, currentTime))
           const slotStatus = blockedSlotStatuses?.[time]
           const isSelected = selectedStartTime === time
           let style = `${availableSlotStyle} text-[#121212] hover:border-[#9AAD3E]`
           if (isBooked) style = 'bg-[#FDE8E8] border-[#E02424] text-[#C00000]'
+          if (isPast) style = 'bg-[#F1F1F1] border-[#D4D4D4] text-[#9A9A9A]'
           if (isSelected) style = 'bg-[#CDF178] border-[#9AAD3E] text-[#404F14] font-bold'
 
           return (
-            <button key={time} type="button" disabled={isBooked} title={isBooked ? `Slot tidak tersedia${slotStatus ? ` (${slotStatus})` : ''}` : undefined} onClick={() => onToggleTime(time)} className={`h-9 min-w-0 rounded-md border text-xs font-heading transition-colors md:h-10 md:text-sm ${style} ${isBooked ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
+            <button key={time} type="button" disabled={isBooked || isPast} title={isPast ? 'Waktu sudah lewat' : isBooked ? `Slot tidak tersedia${slotStatus ? ` (${slotStatus})` : ''}` : undefined} onClick={() => { if (!isPast) onToggleTime(time) }} className={`h-9 min-w-0 rounded-md border text-xs font-heading transition-colors md:h-10 md:text-sm ${style} ${isBooked || isPast ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
               {time}
             </button>
           )

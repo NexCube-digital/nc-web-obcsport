@@ -4,7 +4,12 @@ import { clearUser, getStoredAccessToken, getStoredTokens, saveTokens, type Auth
 
 export const api = axios.create({
 	baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
-	headers: { 'Content-Type': 'application/json' },
+	headers: {
+		'Content-Type': 'application/json',
+		...(import.meta.env.VITE_API_BASE_URL?.includes('.ngrok-free.app')
+			? { 'ngrok-skip-browser-warning': 'true' }
+			: {}),
+	},
 })
 
 interface ApiSuccess<T> {

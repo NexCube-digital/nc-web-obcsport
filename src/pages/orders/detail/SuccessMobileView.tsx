@@ -25,7 +25,7 @@ type SuccessMobileViewProps = {
   isPaymentDetailsOpen: boolean
   onWriteReview: () => void
   onTogglePaymentDetails: () => void
-  onDownloadTicket: () => void
+  onOpenHistory: () => void
   onBackHome: () => void
 }
 
@@ -38,7 +38,7 @@ function SuccessMobileView({
   isPaymentDetailsOpen,
   onWriteReview,
   onTogglePaymentDetails,
-  onDownloadTicket,
+  onOpenHistory,
   onBackHome,
 }: SuccessMobileViewProps) {
   const { t } = useTranslation()
@@ -179,10 +179,10 @@ function SuccessMobileView({
         <div className="shrink-0 space-y-2 border-t border-[#E5E5E5] bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
           <button
             type="button"
-            onClick={onDownloadTicket}
+            onClick={onOpenHistory}
             className="h-10 w-full cursor-pointer rounded-xl bg-[#CDF178] font-heading text-xs font-bold text-[#404F14] transition-colors active:bg-[#9AAD3E]"
           >
-            {t('paymentResult.downloadTicket')}
+            {t('common.transactionHistory')}
           </button>
           <button
             type="button"

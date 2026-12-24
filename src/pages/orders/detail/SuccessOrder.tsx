@@ -135,9 +135,6 @@ function SuccesOrder() {
     setReviewStatus('reviewed')
   }
 
-  const handleDownloadTicket = () => {
-  }
-
   if (!booking) return <div role="status" className="px-4 py-8 text-center text-sm text-[#6B6B6B]">{t('paymentResult.loading')}</div>
 
   return (
@@ -151,7 +148,7 @@ function SuccesOrder() {
           isPaymentDetailsOpen={isPaymentDetailsOpen}
           onWriteReview={() => setIsTestimonialOpen(true)}
           onTogglePaymentDetails={() => setIsPaymentDetailsOpen((open) => !open)}
-          onDownloadTicket={handleDownloadTicket}
+          onOpenHistory={() => navigate('/history')}
           onBackHome={() => navigate('/home')}
         />
       )}
@@ -218,10 +215,10 @@ function SuccesOrder() {
               <div className="mt-6 flex flex-wrap items-center gap-4">
                 <button
                   type="button"
-                  onClick={handleDownloadTicket}
+                  onClick={() => navigate('/history')}
                   className="h-9 w-[249px] max-w-full cursor-pointer rounded-lg bg-[#CDF178] font-heading text-xs text-[#404F14] transition-colors hover:bg-[#9AAD3E]"
                 >
-                  {t('paymentResult.downloadTicket')}
+                  {t('common.transactionHistory')}
                 </button>
                 <button
                   type="button"

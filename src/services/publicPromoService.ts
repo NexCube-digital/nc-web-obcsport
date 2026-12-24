@@ -21,8 +21,6 @@ export interface PublicPromo {
 	discountType: 'percentage' | 'fixed'
 	discountValue: number
 	maxDiscount: number | null
-	startDate: string
-	endDate: string
 	applicableSports: string[] | null
 	bannerUrl: string | null
 	tenant: { id: string; name: string; slug: string } | null

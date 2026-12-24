@@ -164,12 +164,12 @@ export default function BookingDesktopView({
                               const available = slot.status === 'available'
                               const occupied = slot.status === 'booked'
                               const past = isPastSlot(selectedDate, slot.startTime, currentTime)
-                              const slotStatus = past
-                                ? t('bookingPage.past')
-                                : available
-                                  ? t('bookingPage.available')
-                                  : occupied
-                                    ? t('bookingPage.occupied')
+                              const slotStatus = occupied
+                                ? t('bookingPage.occupied')
+                                : past
+                                  ? t('bookingPage.past')
+                                  : available
+                                    ? t('bookingPage.available')
                                     : slot.status === 'locked'
                                       ? t('bookingPage.processing')
                                       : slot.status === 'maintenance'

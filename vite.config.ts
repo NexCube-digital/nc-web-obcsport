@@ -29,11 +29,11 @@ const developmentHeaders = {
     .replace("script-src 'self'", "script-src 'self' 'unsafe-inline'")
     .replace(
       "connect-src 'self'",
-      "connect-src 'self' ws://localhost:5173 http://localhost:3000 http://127.0.0.1:3000",
+      "connect-src 'self' https://*.ngrok-free.app ws://localhost:5173 http://localhost:3000 http://127.0.0.1:3000",
     )
     .replace(
       "img-src 'self'",
-      "img-src 'self' http://localhost:3000 http://127.0.0.1:3000",
+      "img-src 'self' https://*.ngrok-free.app http://localhost:3000 http://127.0.0.1:3000",
     )
     .replace('frame-src ', "worker-src 'self' blob:; frame-src "),
 }

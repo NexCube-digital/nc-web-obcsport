@@ -18,6 +18,10 @@ export interface MembershipPackage {
   description: string | null
   descriptionEn?: string | null
   sportType: string
+  dayOption: 'no_preference' | 'weekday' | 'weekend'
+  equipmentOption: 'no_preference' | 'with_equipment' | 'without_equipment'
+  startTime: string | null
+  endTime: string | null
   totalSessions: number
   validityDays: number
   originalPrice: number
@@ -40,6 +44,23 @@ export interface MembershipSchedule {
   startTime: string
   endTime: string
   sportType?: string
+}
+
+export interface AdditionalPricingPackage {
+  id: string
+  tenantId: string
+  resourceId: string | null
+  resource: { id: string; name: string; slug: string } | null
+  name: string
+  description: string | null
+  sportType: string | null
+  dayOption: 'no_preference' | 'weekday' | 'weekend'
+  startTime: string | null
+  endTime: string | null
+  durationMinutes: number
+  packagePrice: number
+  packagePriceFormatted: string
+  discountPercent: number | null
 }
 
 export interface PurchasedMembership {
@@ -79,6 +100,11 @@ export async function getMembershipPackages(params: { sportType?: string; resour
   return response.data.data
 }
 
+export async function getAdditionalPricingPackages(params: { sportType?: string; tenant?: string } = {}) {
+  const response = await api.get<ApiSuccess<AdditionalPricingPackage[]>>('/sports/pricing/packages', { params })
+  return response.data.data
+}
+
 export async function getMyMemberships() {
   const response = await api.get<ApiSuccess<MyMembership[]>>('/sports/membership/my', {
     params: { page: 1, limit: 100 },
@@ -115,10 +141,12 @@ export async function purchaseMembership(
   packageId: string,
   schedules: MembershipSchedule[],
   paymentChannel?: MembershipPaymentChannel,
+  additionalPackageIds: string[] = [],
 ) {
   const response = await api.post<ApiSuccess<PurchasedMembership>>('/sports/membership/purchase', {
     packageId,
     schedules,
+    additionalPackageIds,
     ...(paymentChannel ? { paymentChannel } : {}),
   })
   return response.data.data

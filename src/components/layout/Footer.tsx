@@ -101,14 +101,14 @@ function NexcubeLink() {
 
 /* Kelas bersama */
 const headingClass =
-	"font-['Montserrat'] text-[14px] font-bold uppercase leading-4 tracking-[0px] text-white md:h-4 md:w-auto lg:w-[169px]"
+	"font-['Montserrat'] text-[15px] font-bold uppercase leading-4 tracking-[0px] text-white md:h-4 md:w-auto md:text-[16px] lg:w-[169px] lg:text-[16px]"
 
 /* Ukuran teks: 12px di mobile-kecil/desktop, 13px di tablet (md) supaya tetap terbaca di layar tinggi */
 const linkClass =
-	"font-['Montserrat'] text-[clamp(11px,1.7svh,13px)] font-medium leading-[clamp(14px,2.2svh,16px)] tracking-[0px] text-white! transition-colors hover:text-[#CDF178]! md:text-[13px] md:leading-5 lg:text-[12px] lg:leading-4"
+	"font-['Montserrat'] text-[clamp(12px,1.8svh,14px)] font-medium leading-[clamp(14px,2.2svh,16px)] tracking-[0px] text-white! transition-colors hover:text-[#CDF178]! md:text-[14px] md:leading-5 lg:text-[14px] lg:leading-4"
 
 const listClass =
-	"mt-[clamp(4px,calc(1.4svh_-_1px),16px)] flex flex-col gap-[clamp(3px,calc(1.6svh_-_4px),14px)] font-['Montserrat'] text-[clamp(11px,1.7svh,13px)] font-medium leading-[clamp(14px,2.2svh,16px)] tracking-[0px] text-white md:mt-4 md:gap-3 md:text-[13px] md:leading-5 lg:mt-[15px] lg:gap-[15px] lg:text-[12px] lg:leading-4"
+	"mt-[clamp(4px,calc(1.4svh_-_1px),16px)] flex flex-col gap-[clamp(3px,calc(1.6svh_-_4px),14px)] font-['Montserrat'] text-[clamp(12px,1.8svh,14px)] font-medium leading-[clamp(14px,2.2svh,16px)] tracking-[0px] text-white md:mt-4 md:gap-3 md:text-[14px] md:leading-5 lg:mt-[15px] lg:gap-[15px] lg:text-[14px] lg:leading-4"
 
 /* Kelas tombol sosmed bulat di bagian atas (ukuran mengikuti tinggi layar di mobile) */
 const socialButtonClass =
@@ -154,7 +154,7 @@ function Footer() {
 		 */
 		<footer
 			id="kontak"
-			className="flex min-h-[min(100svh,820px)] flex-col bg-white p-2 pb-[calc(var(--bottom-nav-height,64px)+8px)] sm:px-[34px] sm:py-[20px] sm:pb-[calc(var(--bottom-nav-height,64px)+20px)] md:min-h-0 lg:block lg:pb-[20px]"
+			className="flex min-h-[min(100svh,820px)] flex-col bg-white p-2 sm:px-[34px] sm:py-[20px] md:min-h-0 lg:block lg:pb-[20px]"
 		>
 			<div
 				className="relative isolate mx-auto flex w-full flex-1 flex-col overflow-hidden rounded-[20px] bg-cover bg-center bg-no-repeat md:rounded-[25px] lg:block lg:min-h-[550px]"
@@ -190,7 +190,7 @@ function Footer() {
 									alt="OBC"
 									width={540}
 									height={360}
-									className="h-[clamp(56px,12.5svh,140px)] w-auto max-w-full origin-center scale-[1.8] object-contain object-center md:h-full md:w-auto md:origin-left md:scale-[1.25] md:object-left lg:-translate-x-9 [@media(max-width:1023px)_and_(max-height:640px)]:h-[clamp(80px,15svh,110px)] [@media(max-width:1023px)_and_(max-height:640px)]:scale-[1.3]"
+									className="h-[clamp(56px,12.5svh,140px)] w-auto max-w-full origin-center scale-[1.9] object-contain object-center md:h-full md:w-auto md:origin-left md:scale-[1.3] md:object-left lg:scale-[1.55] lg:-translate-x-9 [@media(max-width:1023px)_and_(max-height:640px)]:h-[clamp(80px,15svh,110px)] [@media(max-width:1023px)_and_(max-height:640px)]:scale-[1.4]"
 								/>
 							</Link>
 							<div className="mt-[clamp(10px,2svh,20px)] flex items-center justify-center gap-3 md:mt-0 md:justify-end md:gap-4 lg:justify-start lg:pt-1 [@media(max-width:1023px)_and_(max-height:640px)]:mt-0 [@media(max-width:1023px)_and_(max-height:640px)]:gap-2">
@@ -205,7 +205,7 @@ function Footer() {
 										src={whatsappIcon}
 										alt=""
 										aria-hidden="true"
-										className="h-4 w-4"
+										className="h-4.5 w-4.5 md:h-5.5 md:w-5.5 lg:h-5 lg:w-5"
 										style={{ filter: 'brightness(0)' }}
 									/>
 								</a>
@@ -216,7 +216,7 @@ function Footer() {
 									aria-label="Instagram OBC Group"
 									className={socialButtonClass}
 								>
-									<InstagramLogo className="h-4 w-4" />
+									<InstagramLogo className="h-4.5 w-4.5 md:h-5.5 md:w-5.5 lg:h-5 lg:w-5" />
 								</a>
 								<a
 									href={contact.tiktok}
@@ -225,7 +225,7 @@ function Footer() {
 									aria-label="TikTok OBC Group"
 									className={socialButtonClass}
 								>
-									<TikTokLogo className="h-4 w-4" />
+									<TikTokLogo className="h-4.5 w-4.5 md:h-5.5 md:w-5.5 lg:h-5 lg:w-5" />
 								</a>
 							</div>
 
@@ -280,7 +280,7 @@ function Footer() {
 								<Headphones size={14} />
 								{t('footer.contactUs')}
 							</h3>
-							<ul className="mt-[clamp(4px,calc(1.4svh_-_1px),16px)] flex flex-col gap-[clamp(3px,calc(1.6svh_-_4px),14px)] font-['Montserrat'] text-[clamp(11px,1.7svh,13px)] font-medium leading-[clamp(14px,2.3svh,20px)] tracking-[0px] text-white md:mt-4 md:gap-3 md:text-[13px] md:leading-5 lg:mt-[15px] lg:gap-[15px] lg:text-[12px] lg:leading-4">
+							<ul className="mt-[clamp(4px,calc(1.4svh_-_1px),16px)] flex flex-col gap-[clamp(3px,calc(1.6svh_-_4px),14px)] font-['Montserrat'] text-[clamp(12px,1.8svh,14px)] font-medium leading-[clamp(14px,2.3svh,20px)] tracking-[0px] text-white md:mt-4 md:gap-3 md:text-[14px] md:leading-5 lg:mt-[15px] lg:gap-[15px] lg:text-[14px] lg:leading-4">
 								<li className="flex items-center gap-3 md:gap-2">
 									<Mail size={15} className="shrink-0" />
 									<a
@@ -319,7 +319,7 @@ function Footer() {
 					</button>
 				</div>
 
-				{/* Tombol kembali ke atas versi mobile/tablet: tepat di atas teks "OBC GROUP", rata kanan */}
+				{/* Tombol kembali ke atas versi mobile/tablet, rata kanan */}
 				<div className="relative z-10 flex shrink-0 justify-end px-4 md:mt-4 md:px-8 lg:hidden [@media(max-width:1023px)_and_(max-height:640px)]:hidden">
 					<button
 						type="button"
@@ -331,22 +331,9 @@ function Footer() {
 					</button>
 				</div>
 
-				{/* ===== Teks besar "OBC GROUP" (memudar ke bawah) ===== */}
-				<div className="pointer-events-none relative z-10 mx-auto mt-1 flex h-[clamp(36px,calc(7svh_-_6px),64px)] w-full max-w-[1246px] shrink-0 justify-center overflow-hidden md:mt-4 md:h-[clamp(80px,11vw,110px)] lg:mt-[36px] lg:h-[110px] [@media(max-width:1023px)_and_(max-height:640px)]:hidden">
-					<span
-						aria-hidden="true"
-						className="mt-[2px] w-auto max-w-full select-none whitespace-nowrap bg-clip-text text-center font-['Montserrat'] text-[clamp(34px,min(12vw,8svh),56px)] font-black leading-[1.1] text-transparent md:text-[clamp(64px,11vw,96px)] lg:mt-[10px] lg:h-[83px] lg:text-[90px] lg:leading-[83px] xl:text-[105px]"
-						style={{
-							backgroundImage: 'linear-gradient(180deg, #FFFFFF 0.24%, rgba(31, 51, 32, 0) 90%)',
-						}}
-					>
-						OBC GROUP
-					</span>
-				</div>
-
 				{/* ===== Bar bawah ===== */}
-				<div className="relative z-10 shrink-0 lg:border-t lg:border-white/10">
-					<div className="mx-auto flex w-full max-w-[1246px] flex-col items-center gap-1 px-4 pb-[clamp(6px,1.8svh,20px)] pt-1 text-center font-['Montserrat'] text-[11px] font-normal leading-4 tracking-[0px] text-white md:gap-1.5 md:px-6 md:pb-5 md:pt-2 md:text-[12px] lg:h-[70px] lg:min-h-[70px] lg:flex-row lg:justify-between lg:gap-4 lg:px-10 lg:py-5 lg:text-left xl:px-12">
+				<div className="relative z-10 shrink-0 lg:absolute lg:bottom-0 lg:left-0 lg:right-0 lg:border-t lg:border-white/10">
+					<div className="mx-auto flex w-full max-w-[1246px] flex-col items-center gap-1 px-4 pb-[clamp(6px,1.8svh,20px)] pt-1 text-center font-['Montserrat'] text-[12px] font-normal leading-4 tracking-[0px] text-white md:gap-1.5 md:px-6 md:pb-5 md:pt-2 md:text-[13px] lg:h-[70px] lg:min-h-[70px] lg:flex-row lg:justify-between lg:gap-4 lg:px-10 lg:py-5 lg:text-left lg:text-[14px] xl:px-12">
 						<p className="lg:hidden">© {new Date().getFullYear()} OBC Group. {t('footer.rights')}</p>
 						<p className="lg:hidden">
 							{t('footer.developedBy')} <NexcubeLink />
@@ -369,13 +356,13 @@ function Footer() {
 							</span>
 							<div className="flex items-center gap-5">
 								<a href={whatsappHref(contact.whatsapp)} target="_blank" rel="noreferrer" aria-label="WhatsApp OBC Group" className="text-white transition-colors hover:text-[#CDF178]">
-									<WhatsAppSocialIcon className="h-[16.5px] w-[16.5px]" />
+								<WhatsAppSocialIcon className="h-5 w-5" />
 								</a>
 								<a href={contact.tiktok} target="_blank" rel="noreferrer" aria-label="TikTok OBC Group" className="text-white transition-colors hover:text-[#CDF178]">
-									<TikTokLogo className="h-[14px] w-[14px] bg-white text-black" />
+								<TikTokLogo className="h-5 w-5 bg-white text-black" />
 								</a>
 								<a href={contact.instagram} target="_blank" rel="noreferrer" aria-label="Instagram OBC Group" className="text-white transition-colors hover:text-[#CDF178]">
-									<InstagramLogo className="h-[16.5px] w-[16.5px]" />
+								<InstagramLogo className="h-5 w-5" />
 								</a>
 							</div>
 						</div>

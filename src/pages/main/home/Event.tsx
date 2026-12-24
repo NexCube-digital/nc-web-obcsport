@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Image } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight, Image } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { getPublicSportPromos, type PublicPromo } from '../../../services/publicPromoService'
 import { getImageUrl } from '../../../utils/imageUrl'
@@ -19,6 +19,7 @@ function Event({ onPreviewImage }: EventProps) {
 	const { t } = useTranslation()
 	const [promos, setPromos] = useState<PublicPromo[]>([])
 	const [isLoading, setIsLoading] = useState(true)
+	const carouselRef = useRef<HTMLDivElement>(null)
 
 	useEffect(() => {
 		let active = true
@@ -39,23 +40,35 @@ function Event({ onPreviewImage }: EventProps) {
 
 	return (
 		<section className="mt-4 sm:mt-6">
-			<h2 className={`${FONT_MONTSERRAT} text-base font-bold text-[#265021] min-[360px]:text-lg sm:text-xl`}>
-				{t('booking.promotions')}
-			</h2>
+			<div className="flex items-center justify-between gap-3">
+				<h2 className={`${FONT_MONTSERRAT} text-base font-bold text-[#265021] min-[360px]:text-lg sm:text-xl`}>
+					{t('booking.promotions')}
+				</h2>
+				{promos.length > 3 && (
+					<div className="hidden shrink-0 items-center gap-1 min-[1024px]:flex">
+						<button type="button" onClick={() => carouselRef.current?.scrollBy({ left: -carouselRef.current.clientWidth, behavior: 'smooth' })} aria-label="Geser promo ke kiri" className="grid size-9 place-items-center rounded-full border border-[#DDE4D8] bg-white text-[#265021] transition-colors hover:bg-[#EAF1E5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#404F14]">
+							<ChevronLeft size={18} />
+						</button>
+						<button type="button" onClick={() => carouselRef.current?.scrollBy({ left: carouselRef.current.clientWidth, behavior: 'smooth' })} aria-label="Geser promo ke kanan" className="grid size-9 place-items-center rounded-full border border-[#DDE4D8] bg-white text-[#265021] transition-colors hover:bg-[#EAF1E5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#404F14]">
+							<ChevronRight size={18} />
+						</button>
+					</div>
+				)}
+			</div>
 			{isLoading ? (
-				<div className="-mx-3 mt-3 flex gap-3 overflow-hidden px-3 min-[833px]:mx-0 min-[833px]:grid min-[833px]:grid-cols-3 min-[833px]:px-0" aria-hidden="true">
+				<div className="-mx-3 mt-3 flex gap-3 overflow-hidden px-3 min-[833px]:mx-0 min-[833px]:px-0">
 					{[0, 1, 2].map((item) => (
-						<div key={item} className="h-[186px] w-[min(260px,88%)] shrink-0 animate-pulse rounded-2xl bg-[#E8EDE3] min-[833px]:h-[132px] min-[833px]:w-auto" />
+						<div key={item} className="h-[186px] w-[min(260px,88%)] shrink-0 animate-pulse rounded-2xl bg-[#E8EDE3] min-[1024px]:basis-[calc((100%_-_1.5rem)_/_3)] min-[1024px]:min-w-0" />
 					))}
 				</div>
 			) : (
-				<div className="-mx-3 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-3 pt-1 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[360px]:-mx-4 min-[360px]:scroll-px-4 min-[360px]:px-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 min-[833px]:mx-0 min-[833px]:grid min-[833px]:grid-cols-3 min-[833px]:gap-3 min-[833px]:overflow-visible min-[833px]:px-0 min-[833px]:scroll-px-0 min-[833px]:pb-0 lg:gap-[13px]">
+				<div ref={carouselRef} className="-mx-3 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-3 pt-1 pb-3 scrollbar-none min-[360px]:-mx-4 min-[360px]:scroll-px-4 min-[360px]:px-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 min-[833px]:mx-0 min-[833px]:px-0">
 					{promos.map((promo) => {
 						const imageUrl = getImageUrl(promo.bannerUrl)
 						return (
 							<div
 								key={promo.id}
-								className="relative flex min-h-[186px] w-[min(260px,88%)] min-w-[210px] shrink-0 snap-start items-center gap-2 rounded-2xl border border-[#E5E5E5] bg-white p-2.5 shadow-[0_2px_8px_rgba(0,0,0,0.04)] min-[360px]:gap-3 sm:p-3 min-[833px]:min-h-0 min-[833px]:w-auto min-[833px]:min-w-0 min-[833px]:p-3.5"
+								className="relative flex min-h-[186px] w-[min(260px,88%)] min-w-[210px] shrink-0 snap-start items-center gap-2 rounded-xl border border-[#E5E5E5] bg-white p-2.5 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition-shadow hover:shadow-md min-[360px]:gap-3 sm:p-3 min-[833px]:p-3.5 min-[1024px]:basis-[calc((100%_-_1.5rem)_/_3)] min-[1024px]:min-w-0"
 							>
 								<div className="h-[88px] w-14 shrink-0 overflow-hidden rounded-lg bg-[#F2F4EF] min-[360px]:h-[110px] min-[360px]:w-[72px] min-[833px]:h-[120px] min-[833px]:w-20">
 									{imageUrl ? (

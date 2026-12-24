@@ -119,7 +119,10 @@ function LoginPage() {
       .then(() => {
         if (!active) return
         const googleIdentity = window.google?.accounts?.id
-        if (!googleIdentity) return
+        if (!googleIdentity) {
+          toast.error(t('auth.googleFailed'))
+          return
+        }
 
         googleIdentity.initialize({
           client_id: clientId,
@@ -137,17 +140,16 @@ function LoginPage() {
           shape: 'rectangular',
           width: Math.min(Math.max(container.clientWidth || 300, 280), 400),
         })
-        const buttonFrame = container.querySelector('iframe')
-        buttonFrame?.addEventListener('load', () => {
-          if (active) setIsGoogleReady(true)
-        }, { once: true })
+        if (active) setIsGoogleReady(true)
       })
-      .catch(() => undefined)
+      .catch(() => {
+        if (active) toast.error(t('auth.googleFailed'))
+      })
     }
 
     initializeGoogle()
     return () => { active = false }
-  }, [googleButtonElement])
+  }, [googleButtonElement, t])
 
   const handleGoogleButtonClick = () => {
     if (!import.meta.env.VITE_GOOGLE_CLIENT_ID) {

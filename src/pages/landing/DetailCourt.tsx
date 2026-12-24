@@ -31,6 +31,7 @@ export default function DetailCourt() {
   const [courtImage, setCourtImage] = useState(() =>
     initialCourt ? getCourtImages(initialCourt)[0] ?? fallbackCourtImage : fallbackCourtImage,
   );
+  const [imageIndex, setImageIndex] = useState(0);
   const [selectedSportType, setSelectedSportType] = useState(() =>
     initialCourt?.sportTypes.includes("sepakbola")
       ? "sepakbola"
@@ -41,7 +42,6 @@ export default function DetailCourt() {
   );
 
   useEffect(() => {
-    if (window.matchMedia('(max-width: 767px)').matches) return;
     let active = true;
     const sync = () => {
       getPublicCourts()
@@ -50,6 +50,7 @@ export default function DetailCourt() {
         const found = resources.find((resource) => resource.slug === slug);
         setCourt(found ?? null);
         setCourtImage(found ? getCourtImages(found)[0] ?? fallbackCourtImage : fallbackCourtImage);
+        setImageIndex(0);
         setSelectedSportType(
           found?.sportTypes.includes("sepakbola")
             ? "sepakbola"
@@ -126,7 +127,7 @@ export default function DetailCourt() {
       <main className="mx-auto flex min-h-0 max-w-[1240px] flex-col px-4 pb-6 pt-5 sm:px-6 sm:pt-7 lg:min-h-[calc(100svh-101px)] lg:pb-4 lg:pt-4">
         <button
           type="button"
-          onClick={() => navigate(-1)}
+          onClick={() => navigate("/#lapangan")}
           className="inline-flex items-center gap-2 text-sm font-semibold text-[#52634A] transition-colors hover:text-[#004000]"
         >
           <ArrowLeft size={17} />
@@ -136,27 +137,32 @@ export default function DetailCourt() {
           <section className="min-w-0 lg:mt-8">
             <div className="overflow-hidden rounded-3xl bg-[#E8EDE3] shadow-[0_16px_40px_rgba(47,76,39,0.12)]">
               <div className="aspect-video w-full">
-                {courtImage ? (
-                  <img
-                    src={courtImage}
+                <img
+                    src={getCourtImages(court)[imageIndex] ?? courtImage}
                     alt={court.name}
                     loading="eager"
                     fetchPriority="high"
                     decoding="async"
                     width={800}
                     height={450}
-                    onError={() => setCourtImage(fallbackCourtImage)}
+                    onError={(event) => {
+                      const images = getCourtImages(court);
+                      if (imageIndex < images.length - 1) {
+                        const nextIndex = imageIndex + 1;
+                        setImageIndex(nextIndex);
+                        setCourtImage(images[nextIndex] ?? fallbackCourtImage);
+                        return;
+                      }
+                      setCourtImage(fallbackCourtImage);
+                      event.currentTarget.onerror = null;
+                      event.currentTarget.src = fallbackCourtImage;
+                    }}
                     className="h-full w-full object-cover"
                   />
-                ) : (
-                  <div className="grid h-full place-items-center text-sm text-[#687269]">
-                    {t("home.imageUnavailable")}
-                  </div>
-                )}
               </div>
             </div>
           </section>
-          <section className="min-w-0">
+          <section className="min-w-0 lg:flex lg:min-h-0 lg:flex-col lg:justify-center lg:overflow-hidden">
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#62751E]">
               {t("landing.courtDetailsEyebrow")}
             </p>

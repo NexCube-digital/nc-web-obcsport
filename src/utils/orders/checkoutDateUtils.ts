@@ -11,6 +11,24 @@ export const timeToMinutes = (time: string) => {
 export const minutesToTime = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
 
+export const getDateKeyDayOfWeek = (dateKey: string) => {
+  const [year, month, day] = dateKey.split('-').map(Number)
+  if (!year || !month || !day) return -1
+  return new Date(year, month - 1, day).getDay()
+}
+
+export const isDateAllowedForMembership = (
+  dateKey: string,
+  dayOption: 'no_preference' | 'weekday' | 'weekend',
+) => {
+  const dayOfWeek = getDateKeyDayOfWeek(dateKey)
+  if (dayOfWeek < 0) return false
+  const isWeekend = dayOfWeek === 0 || dayOfWeek === 6
+  if (dayOption === 'weekday') return !isWeekend
+  if (dayOption === 'weekend') return isWeekend
+  return true
+}
+
 export const getZonedParts = (date: Date) =>
   Object.fromEntries(
     new Intl.DateTimeFormat('en-GB', {

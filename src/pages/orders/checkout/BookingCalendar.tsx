@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import CalendarSelect from '../../../components/ui/CalendarSelect'
-import { getZonedParts, toDateKey } from '../../../utils/orders/checkoutDateUtils'
+import { getZonedParts, isDateAllowedForMembership, toDateKey } from '../../../utils/orders/checkoutDateUtils'
 
 interface BookingCalendarProps {
   variant: 'desktop' | 'mobile'
@@ -9,6 +9,9 @@ interface BookingCalendarProps {
   viewMonth: number
   selectedDate: string | null
   bookedDates: string[]
+  minDate?: string
+  maxDate?: string
+  allowedDayOption?: 'no_preference' | 'weekday' | 'weekend'
   onChangeMonth: (step: number) => void
   onSelectDate: (day: number) => void
 }
@@ -19,6 +22,9 @@ function BookingCalendar({
   viewMonth,
   selectedDate,
   bookedDates,
+  minDate,
+  maxDate,
+  allowedDayOption,
   onChangeMonth,
   onSelectDate,
 }: BookingCalendarProps) {
@@ -48,17 +54,21 @@ function BookingCalendar({
     const nextMonth = nextYear === currentYear ? Math.max(viewMonth, currentMonth) : viewMonth
     onChangeMonth((nextYear - viewYear) * 12 + nextMonth - viewMonth)
   }
-  const isNextMonthDisabled = viewYear > currentYear + 10
-    || (viewYear === currentYear + 10 && viewMonth === 11)
   const dayHeaders = Array.from({ length: 7 }, (_, index) =>
     new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, index + 1))),
   )
   const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate()
   const leadingBlanks = (new Date(viewYear, viewMonth, 1).getDay() + 6) % 7
   const prevMonthDays = new Date(viewYear, viewMonth, 0).getDate()
-  const todayKey = `${currentDateParts.year}-${currentDateParts.month}-${currentDateParts.day}`
-  const isPreviousMonthDisabled = viewYear < currentYear
-    || (viewYear === currentYear && viewMonth <= currentMonth)
+  const todayKey = minDate ?? `${currentDateParts.year}-${currentDateParts.month}-${currentDateParts.day}`
+  const maxMonthKey = maxDate ? maxDate.slice(0, 7) : null
+  const minMonthKey = minDate ? minDate.slice(0, 7) : null
+  const minMonthParts = minMonthKey ? minMonthKey.split('-').map(Number) : [currentYear, currentMonth + 1]
+  const maxMonthParts = maxMonthKey ? maxMonthKey.split('-').map(Number) : [currentYear + 10, 12]
+  const isPreviousMonthDisabled = viewYear < minMonthParts[0]
+    || (viewYear === minMonthParts[0] && viewMonth <= minMonthParts[1] - 1)
+  const isNextMonthDisabled = viewYear > maxMonthParts[0]
+    || (viewYear === maxMonthParts[0] && viewMonth >= maxMonthParts[1] - 1)
 
   if (variant === 'mobile') {
     const cells = [
@@ -120,7 +130,8 @@ function BookingCalendar({
             }
 
             const isBooked = bookedDates.includes(cell.key)
-            const isPast = cell.key < todayKey
+            const isOutsideDayOption = allowedDayOption ? !isDateAllowedForMembership(cell.key, allowedDayOption) : false
+            const isPast = cell.key < todayKey || Boolean(maxDate && cell.key > maxDate) || isOutsideDayOption
             const isSelected = selectedDate === cell.key
             let style = 'text-[#121212]'
             if (isBooked) style = 'bg-[#FDE8E8] text-[#E02424] font-bold'
@@ -132,7 +143,7 @@ function BookingCalendar({
               <button
                 key={cell.key}
                 type="button"
-                disabled={isPast}
+                disabled={isPast || isBooked}
                 onClick={() => onSelectDate(cell.day)}
                 className={`relative mx-auto flex h-10 w-10 items-center justify-center rounded-xl text-sm font-heading transition-colors cursor-pointer disabled:cursor-not-allowed ${style}`}
               >
@@ -187,7 +198,8 @@ function BookingCalendar({
         {calendarCells.map((day, index) => {
           if (day === null) return <span key={`blank-${index}`} />
           const key = toDateKey(viewYear, viewMonth, day)
-          const isPast = key < todayKey
+          const isOutsideDayOption = allowedDayOption ? !isDateAllowedForMembership(key, allowedDayOption) : false
+          const isPast = key < todayKey || Boolean(maxDate && key > maxDate) || isOutsideDayOption
           const isBooked = bookedDates.includes(key)
           const isSelected = selectedDate === key
           let style = 'bg-[#E8EBE4] border-[#D4D4D4] text-[#121212]'
@@ -197,7 +209,7 @@ function BookingCalendar({
           if (isSelected && isBooked) style = 'bg-[#FDE8E8] border-[#9CA3AF] border-2 text-[#E02424]'
 
           return (
-            <button key={key} type="button" disabled={isPast} onClick={() => onSelectDate(day)} className={`h-9 rounded-md border text-xs font-heading font-bold transition-colors cursor-pointer disabled:cursor-not-allowed ${style}`}>
+            <button key={key} type="button" disabled={isPast || isBooked} onClick={() => onSelectDate(day)} className={`h-9 rounded-md border text-xs font-heading font-bold transition-colors cursor-pointer disabled:cursor-not-allowed ${style}`}>
               {day}
             </button>
           )

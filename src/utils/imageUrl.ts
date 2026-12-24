@@ -12,6 +12,17 @@ function getAssetOrigin(): string {
 export function getImageUrl(path: string | undefined | null): string | null {
   if (!path) return null
 
+  if (import.meta.env.DEV) {
+    try {
+      const url = new URL(path, getAssetOrigin())
+      if (url.origin === getAssetOrigin() && url.pathname.startsWith('/uploads/')) {
+        return `${url.pathname}${url.search}${url.hash}`
+      }
+    } catch {
+      // Keep the original URL handling below for unsupported values.
+    }
+  }
+
   // URL penuh, preview lokal (blob), atau data URI dipakai apa adanya
   if (/^(https?:|blob:|data:)/i.test(path)) return path
 

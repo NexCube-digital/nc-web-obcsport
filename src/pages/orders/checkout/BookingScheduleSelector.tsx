@@ -22,12 +22,16 @@ interface BookingScheduleSelectorProps {
   endTime: string
   maxSessionHours: number
   durationStepHours?: number
+  allowDurationChange?: boolean
   onChangeMonth: (step: number) => void
   onSelectDate: (day: number) => void
   onToggleTime: (time: string) => void
   onChangeDuration: (durationMinutes: number) => void
   onResetDate: () => void
   onConfirmSchedule?: () => void
+  minDate?: string
+  maxDate?: string
+  allowedDayOption?: 'no_preference' | 'weekday' | 'weekend'
 }
 
 export default function BookingScheduleSelector({
@@ -51,12 +55,16 @@ export default function BookingScheduleSelector({
   endTime,
   maxSessionHours,
   durationStepHours,
+  allowDurationChange = true,
   onChangeMonth,
   onSelectDate,
   onToggleTime,
   onChangeDuration,
   onResetDate,
   onConfirmSchedule,
+  minDate,
+  maxDate,
+  allowedDayOption,
 }: BookingScheduleSelectorProps) {
   if (!selectedDate) {
     return (
@@ -66,6 +74,9 @@ export default function BookingScheduleSelector({
         viewMonth={viewMonth}
         selectedDate={selectedDate}
         bookedDates={bookedDates}
+        minDate={minDate}
+        maxDate={maxDate}
+        allowedDayOption={allowedDayOption}
         onChangeMonth={onChangeMonth}
         onSelectDate={onSelectDate}
       />
@@ -87,8 +98,9 @@ export default function BookingScheduleSelector({
           {changeDateText}
         </button>
       </div>
-      <TimeSlotPicker
+          <TimeSlotPicker
         variant="desktop"
+        selectedDate={selectedDate}
         isDateBooked={isDateBooked}
         bookedSlotsToday={bookedSlotsToday}
         blockedSlotStatuses={blockedSlotStatuses}
@@ -103,6 +115,7 @@ export default function BookingScheduleSelector({
         endTime={endTime}
         maxSessionHours={maxSessionHours}
         durationStepHours={durationStepHours}
+        allowDurationChange={allowDurationChange}
         onToggleTime={onToggleTime}
         onChangeDuration={onChangeDuration}
         onConfirmSchedule={onConfirmSchedule}

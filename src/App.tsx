@@ -5,6 +5,7 @@ const Toaster = lazy(() => import('sonner').then((module) => ({ default: module.
 import { useTranslation } from 'react-i18next'
 import { FailedToLoadPage, NoInternetPage, PageNotFoundPage } from './components/ui/ErrorState'
 import AppRoutes from './routes/AppRoutes'
+import { startAuthSessionMonitor } from './utils/auth'
 
 class RouteErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
   state = { hasError: false }
@@ -45,6 +46,10 @@ function App() {
 
   useLayoutEffect(() => {
     window.history.scrollRestoration = 'manual'
+  }, [])
+
+  useEffect(() => {
+    startAuthSessionMonitor()
   }, [])
 
   useLayoutEffect(() => {

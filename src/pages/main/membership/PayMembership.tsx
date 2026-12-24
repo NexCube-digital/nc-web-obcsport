@@ -11,7 +11,7 @@ import { useIsMobile } from '../../../hooks/useIsMobile'
 import { toast } from 'sonner'
 import PendingOrderModal from '../../../components/ui/PendingOrderModal'
 import { isDirectChannel, parseMidtransCharge, type DirectChannel, type DirectPaymentInfo } from '../../../services/paymentService'
-import { purchaseMembership, type MembershipPaymentChannel, type MembershipPackage, type MembershipSchedule, type PurchasedMembership } from '../../../services/membershipService'
+import { purchaseMembership, type AdditionalPricingPackage, type MembershipPaymentChannel, type MembershipPackage, type MembershipSchedule, type PurchasedMembership } from '../../../services/membershipService'
 import { getApiErrorMessage } from '../../../services/apiService'
 import { queryKeys } from '../../../utils/queryKeys'
 
@@ -19,6 +19,7 @@ interface MembershipPaymentState {
   membership?: PurchasedMembership
   package: MembershipPackage
   schedules: MembershipSchedule[]
+  additionalPackages?: AdditionalPricingPackage[]
 }
 
 const formatScheduleDate = (date: string, locale: string) => {
@@ -37,6 +38,7 @@ export default function PayMembership() {
   const state = location.state as MembershipPaymentState | null
 
   const schedules = useMemo(() => state?.schedules ?? [], [state])
+  const additionalPackages = useMemo(() => state?.additionalPackages ?? [], [state])
   const [selectedChannel, setSelectedChannel] = useState<MembershipPaymentChannel | null>(null)
   const [isPaying, setIsPaying] = useState(false)
   const [paymentInfo, setPaymentInfo] = useState<DirectPaymentInfo | null>(null)
@@ -51,10 +53,18 @@ export default function PayMembership() {
   if (!state) return <Navigate to="/membership" replace />
 
   const { package: membershipPackage } = state
+  const additionalPackageTotal = additionalPackages.reduce((total, pkg) => total + pkg.packagePrice, 0)
+  const estimatedTotalFormatted = `Rp ${(membershipPackage.memberPrice + additionalPackageTotal).toLocaleString('id-ID')}`
   const membershipInfo = membershipResult ?? state.membership
-  const displayPackageName = i18n.resolvedLanguage?.startsWith('en')
+  const displayPackageNameParts = [i18n.resolvedLanguage?.startsWith('en')
     ? membershipPackage.nameEn || membershipPackage.name
-    : membershipPackage.name
+    : membershipPackage.name]
+  if (membershipPackage.dayOption === 'weekday') displayPackageNameParts.push(i18n.resolvedLanguage?.startsWith('en') ? 'Weekday' : 'Hari Kerja')
+  if (membershipPackage.dayOption === 'weekend') displayPackageNameParts.push(i18n.resolvedLanguage?.startsWith('en') ? 'Weekend' : 'Akhir Pekan')
+  if (membershipPackage.equipmentOption === 'with_equipment') displayPackageNameParts.push(i18n.resolvedLanguage?.startsWith('en') ? 'With Equipment' : 'Dengan Peralatan')
+  if (membershipPackage.equipmentOption === 'without_equipment') displayPackageNameParts.push(i18n.resolvedLanguage?.startsWith('en') ? 'Without Equipment' : 'Tanpa Peralatan')
+  if (membershipPackage.startTime && membershipPackage.endTime) displayPackageNameParts.push(`${membershipPackage.startTime}-${membershipPackage.endTime}`)
+  const displayPackageName = displayPackageNameParts.join(' ')
   const paymentUrl = pendingPaymentUrl ?? (membershipResult?.payment && 'redirectUrl' in membershipResult.payment ? membershipResult.payment.redirectUrl : null)
 
   const continuePayment = () => {
@@ -69,7 +79,7 @@ export default function PayMembership() {
     }
     setIsPaying(true)
     try {
-      const result = await purchaseMembership(membershipPackage.id, schedules, selectedChannel)
+      const result = await purchaseMembership(membershipPackage.id, schedules, selectedChannel, additionalPackages.map((pkg) => pkg.id))
       setMembershipResult(result)
       void queryClient.invalidateQueries({ queryKey: queryKeys.customerHistoryPrefix })
       void queryClient.invalidateQueries({ queryKey: queryKeys.myMembershipsPrefix })
@@ -182,12 +192,18 @@ export default function PayMembership() {
           <dl className="mt-4 space-y-3 font-heading text-sm">
             <div className="flex justify-between gap-3"><dt className="text-[#6F6B6E]">{t('membership.package')}</dt><dd className="text-right font-bold text-[#343133]">{displayPackageName}</dd></div>
             <div className="flex justify-between gap-3"><dt className="text-[#6F6B6E]">{t('membership.payment.sessionCount')}</dt><dd className="font-bold text-[#343133]">{t('membership.sessions', { count: membershipPackage.totalSessions })}</dd></div>
+            {additionalPackages.map((pkg) => (
+              <div key={pkg.id} className="flex justify-between gap-3">
+                <dt className="text-[#6F6B6E]">Paket tambahan</dt>
+                <dd className="text-right"><span className="block font-bold text-[#343133]">{pkg.name}</span><span className="text-xs text-[#404F14]">{pkg.packagePriceFormatted}</span></dd>
+              </div>
+            ))}
           </dl>
 
           <hr className="my-4 border-[#D4D4D4]" />
           <div className="flex items-center justify-between gap-3">
             <span className="font-heading text-sm font-bold text-[#343133]">{t('membership.payment.total')}</span>
-            <strong className="font-heading text-xl text-[#404F14]">{membershipInfo?.priceFormatted ?? membershipPackage.memberPriceFormatted}</strong>
+            <strong className="font-heading text-xl text-[#404F14]">{membershipInfo?.priceFormatted ?? estimatedTotalFormatted}</strong>
           </div>
 
           {isMobile ? (
@@ -199,7 +215,11 @@ export default function PayMembership() {
               {isPaying ? t('membership.payment.processing') : paymentInfo || paymentUrl ? t('membership.payment.continue') : t('membership.payment.payNow')}
             </button>
           )}
-          <button type="button" onClick={() => navigate('/membership')} className="mt-3 h-11 w-full rounded-lg border border-[#D4D4D4] bg-white font-heading text-sm font-bold text-[#6F6B6E]">
+          <button
+            type="button"
+            onClick={() => navigate('/membership/sessions', { state: { package: membershipPackage, schedules, additionalPackages } })}
+            className="mt-3 h-11 w-full rounded-lg border border-[#D4D4D4] bg-white font-heading text-sm font-bold text-[#6F6B6E]"
+          >
             {t('membership.payment.changePackageSchedule')}
           </button>
         </aside>
