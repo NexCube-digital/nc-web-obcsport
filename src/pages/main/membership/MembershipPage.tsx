@@ -147,21 +147,17 @@ function MembershipShowcase() {
   )
 }
 
-type MembershipDayFilter = 'weekday' | 'weekend'
-type MembershipEquipmentFilter = 'with' | 'without'
+type MembershipPackageFilter = 'all' | 'with' | 'without' | 'bundling'
 
 function getMembershipCategory(membershipPackage: MembershipPackage) {
-  const day: MembershipDayFilter | null = membershipPackage.dayOption === 'weekday'
-    ? 'weekday'
-    : membershipPackage.dayOption === 'weekend'
-      ? 'weekend'
-      : null
-  const equipment: MembershipEquipmentFilter | null = membershipPackage.equipmentOption === 'with_equipment'
+  const equipment: MembershipPackageFilter | null = membershipPackage.equipmentOption === 'with_equipment'
     ? 'with'
     : membershipPackage.equipmentOption === 'without_equipment'
       ? 'without'
-      : null
-  return { day, equipment }
+      : membershipPackage.equipmentOption === 'bundling_mizone'
+        ? 'bundling'
+        : null
+  return { equipment }
 }
 
 function MembershipOptions() {
@@ -169,9 +165,8 @@ function MembershipOptions() {
   const { t, i18n } = useTranslation()
   const [selectedPackageId, setSelectedPackageId] = useState<string | null>(null)
   const [scheduleOverrides, setScheduleOverrides] = useState<MembershipSchedule[] | null>(null)
-  const [dayFilter, setDayFilter] = useState<MembershipDayFilter>('weekday')
-  const [equipmentFilter, setEquipmentFilter] = useState<MembershipEquipmentFilter>('with')
-  const [sportFilter, setSportFilter] = useState<string | null>(null)
+  const [packageFilter, setPackageFilter] = useState<MembershipPackageFilter>('all')
+  const [sportFilter, setSportFilter] = useState<string | 'all' | null>('all')
   const packageQuery = useQuery({
     queryKey: queryKeys.membershipPackages(),
     queryFn: () => getMembershipPackages(),
@@ -187,22 +182,28 @@ function MembershipOptions() {
   }, [packageQuery.error, packageQuery.isError, t])
 
   const sportTypes = Array.from(new Set(packages.map((membershipPackage) => membershipPackage.sportType)))
-  const activeSportFilter = sportFilter && sportTypes.includes(sportFilter)
+  const activeSportFilter = sportFilter === 'all' || (sportFilter && sportTypes.includes(sportFilter))
     ? sportFilter
-    : sportTypes[0] ?? null
-  const sportPackages = packages.filter((membershipPackage) => membershipPackage.sportType === activeSportFilter)
-  const availableDayFilters = Array.from(new Set(
-    sportPackages.map((membershipPackage) => getMembershipCategory(membershipPackage).day).filter((value): value is MembershipDayFilter => value !== null),
+    : 'all'
+  const sportPackages = activeSportFilter === 'all'
+    ? packages
+    : packages.filter((membershipPackage) => membershipPackage.sportType === activeSportFilter)
+  const availablePackageFilters = Array.from(new Set(
+    sportPackages.map((membershipPackage) => getMembershipCategory(membershipPackage).equipment).filter((value): value is Exclude<MembershipPackageFilter, 'all'> => value !== null),
   ))
-  const availableEquipmentFilters = Array.from(new Set(
-    sportPackages.map((membershipPackage) => getMembershipCategory(membershipPackage).equipment).filter((value): value is MembershipEquipmentFilter => value !== null),
-  ))
-  const showDayFilter = availableDayFilters.length > 1
-  const showEquipmentFilter = availableEquipmentFilters.length > 1
+  const packageFilterCounts = {
+    all: sportPackages.length,
+    with: sportPackages.filter((membershipPackage) => getMembershipCategory(membershipPackage).equipment === 'with').length,
+    without: sportPackages.filter((membershipPackage) => getMembershipCategory(membershipPackage).equipment === 'without').length,
+    bundling: sportPackages.filter((membershipPackage) => getMembershipCategory(membershipPackage).equipment === 'bundling').length,
+  }
+  const showPackageFilter = true
+  const activePackageFilter = packageFilter === 'all' || availablePackageFilters.includes(packageFilter as Exclude<MembershipPackageFilter, 'all'>)
+    ? packageFilter
+    : availablePackageFilters[0] ?? null
   const filteredPackages = sportPackages.filter((membershipPackage) => {
     const category = getMembershipCategory(membershipPackage)
-    return (!showDayFilter || category.day === dayFilter)
-      && (!showEquipmentFilter || category.equipment === equipmentFilter)
+    return activePackageFilter === 'all' || category.equipment === activePackageFilter
   })
   const selectedPackage = filteredPackages.find((item) => item.id === selectedPackageId) ?? filteredPackages[0] ?? null
   const schedules = scheduleOverrides ?? createMembershipSchedules(selectedPackage)
@@ -215,6 +216,7 @@ function MembershipOptions() {
     if (membershipPackage.dayOption === 'weekend') parts.push(i18n.resolvedLanguage?.startsWith('en') ? 'Weekend' : 'Akhir Pekan')
     if (membershipPackage.equipmentOption === 'with_equipment') parts.push(i18n.resolvedLanguage?.startsWith('en') ? 'With Equipment' : 'Dengan Peralatan')
     if (membershipPackage.equipmentOption === 'without_equipment') parts.push(i18n.resolvedLanguage?.startsWith('en') ? 'Without Equipment' : 'Tanpa Peralatan')
+    if (membershipPackage.equipmentOption === 'bundling_mizone') parts.push(i18n.resolvedLanguage?.startsWith('en') ? 'Mizone Bundle' : 'Bundling Mizone')
     if (membershipPackage.startTime && membershipPackage.endTime) parts.push(`${membershipPackage.startTime}-${membershipPackage.endTime}`)
     return parts.join(' ')
   }
@@ -252,6 +254,13 @@ function MembershipOptions() {
           <div>
             <p className="mb-2 font-heading text-xs font-bold uppercase text-[#6F6B6E]">{t('membership.sportType')}</p>
             <div className="flex gap-2 overflow-x-auto border-b border-[#DDE2D7] pb-2">
+              <button
+                type="button"
+                onClick={() => { setSportFilter('all'); setSelectedPackageId(null); setScheduleOverrides(null) }}
+                className={`h-9 shrink-0 rounded-full border px-4 text-[12px] font-bold transition-colors ${activeSportFilter === 'all' ? 'border-[#404F14] bg-[#404F14] text-white' : 'border-[#DDE2D7] bg-white text-[#6F6B6E] hover:border-[#404F14] hover:text-[#404F14]'}`}
+              >
+                {t('membership.allSports')}
+              </button>
               {sportTypes.map((sportType) => (
                 <button
                   key={sportType}
@@ -265,44 +274,54 @@ function MembershipOptions() {
             </div>
           </div>
 
-          {(showDayFilter || showEquipmentFilter) && (
-          <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-            {showDayFilter && (
-            <div>
-              <p className="mb-2 font-heading text-xs font-bold uppercase text-[#6F6B6E]">{t('membership.filter.day')}</p>
-              <div className="grid grid-cols-2 border-b border-[#DDE2D7]">
-                {(['weekday', 'weekend'] as MembershipDayFilter[]).map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => { setDayFilter(value); setSelectedPackageId(null); setScheduleOverrides(null) }}
-                    className={`h-11 border-b-2 font-heading text-sm font-bold transition-colors ${dayFilter === value ? 'border-[#404F14] text-[#404F14]' : 'border-transparent text-[#8A888A] hover:text-[#404F14]'}`}
-                  >
-                    {t(`membership.filter.${value}`)}
-                  </button>
-                ))}
+          {showPackageFilter && (
+            <div className="mt-4">
+              <p className="mb-2 font-heading text-xs font-bold uppercase text-[#6F6B6E]">{t('membership.filter.package')}</p>
+              <div className="grid grid-cols-2 gap-2 border-b border-[#DDE2D7] sm:grid-cols-4">
+                <button
+                  type="button"
+                  onClick={() => { setPackageFilter('all'); setSelectedPackageId(null); setScheduleOverrides(null) }}
+                  className={`h-11 border-b-2 px-2 font-heading text-sm font-bold transition-colors ${activePackageFilter === 'all' ? 'border-[#404F14] text-[#404F14]' : 'border-transparent text-[#8A888A] hover:text-[#404F14]'}`}
+                >
+                  {t('membership.filter.all')} ({packageFilterCounts.all})
+                </button>
+                {(['with', 'without', 'bundling'] as Exclude<MembershipPackageFilter, 'all'>[])
+                  .map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      disabled={packageFilterCounts[value] === 0}
+                      onClick={() => { setPackageFilter(value); setSelectedPackageId(null); setScheduleOverrides(null) }}
+                      className={`h-11 border-b-2 px-2 font-heading text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${activePackageFilter === value ? 'border-[#404F14] text-[#404F14]' : 'border-transparent text-[#8A888A] hover:text-[#404F14]'}`}
+                    >
+                      {t(`membership.filter.${value}`)} ({packageFilterCounts[value]})
+                    </button>
+                  ))}
               </div>
             </div>
-            )}
+          )}
 
-            {showEquipmentFilter && (
-            <div>
-              <p className="mb-2 font-heading text-xs font-bold uppercase text-[#6F6B6E]">{t('membership.filter.equipment')}</p>
-              <div className="grid grid-cols-2 border-b border-[#DDE2D7]">
-                {(['with', 'without'] as MembershipEquipmentFilter[]).map((value) => (
+          {filteredPackages.length > 0 ? (
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {filteredPackages.map((membershipPackage) => {
+                const selected = selectedPackage?.id === membershipPackage.id
+                return (
                   <button
-                    key={value}
+                    key={membershipPackage.id}
                     type="button"
-                    onClick={() => { setEquipmentFilter(value); setSelectedPackageId(null); setScheduleOverrides(null) }}
-                    className={`h-11 border-b-2 font-heading text-sm font-bold transition-colors ${equipmentFilter === value ? 'border-[#404F14] text-[#404F14]' : 'border-transparent text-[#8A888A] hover:text-[#404F14]'}`}
+                    onClick={() => selectPackage(membershipPackage)}
+                    className={`min-w-0 rounded-lg border p-4 text-left transition-colors ${selected ? 'border-2 border-[#404F14] bg-[#F5FAF3]' : 'border-[#DDE2D7] bg-white hover:border-[#404F14]'}`}
                   >
-                    {t(`membership.filter.${value}`)}
+                    <p className="font-heading text-sm font-bold leading-snug text-[#121212]">{getPackageName(membershipPackage)}</p>
+                    <p className="mt-1 text-[11px] text-[#6F6B6E]">{SPORT_LABELS[membershipPackage.sportType] ?? membershipPackage.sportType}</p>
+                    <p className="mt-3 font-heading text-base font-bold text-[#404F14]">{membershipPackage.memberPriceFormatted}</p>
+                    <p className="mt-1 text-[10px] text-[#6F6B6E]">{t('membership.packageDuration', { sessions: membershipPackage.totalSessions, days: membershipPackage.validityDays })}</p>
                   </button>
-                ))}
-              </div>
+                )
+              })}
             </div>
-            )}
-          </div>
+          ) : (
+            <p className="mt-5 border-y border-[#E5E5E5] py-5 text-sm text-[#6F6B6E]">{t('membership.categoryEmpty')}</p>
           )}
 
           {selectedPackage ? (
@@ -331,9 +350,7 @@ function MembershipOptions() {
                 </div>
               </div>
             </div>
-          ) : (
-            <p className="mt-5 border-y border-[#E5E5E5] py-5 text-sm text-[#6F6B6E]">{t('membership.categoryEmpty')}</p>
-          )}
+          ) : null}
         </div>
       )}
     </section>

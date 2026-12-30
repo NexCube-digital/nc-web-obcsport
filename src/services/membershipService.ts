@@ -19,7 +19,7 @@ export interface MembershipPackage {
   descriptionEn?: string | null
   sportType: string
   dayOption: 'no_preference' | 'weekday' | 'weekend'
-  equipmentOption: 'no_preference' | 'with_equipment' | 'without_equipment'
+  equipmentOption: 'no_preference' | 'with_equipment' | 'without_equipment' | 'bundling_mizone'
   startTime: string | null
   endTime: string | null
   totalSessions: number
@@ -71,9 +71,19 @@ export interface PurchasedMembership {
   remainingSessions: number
   price: number
   priceFormatted: string
+  serviceFee: number
   expiryDate: string
   payment: { token: string; redirectUrl: string } | { chargeResponse: unknown } | null
   message: string
+}
+
+export interface MembershipPaymentPreview {
+  basePrice: number
+  serviceFee: number
+  totalPrice: number
+  basePriceFormatted: string
+  serviceFeeFormatted: string
+  totalPriceFormatted: string
 }
 
 export interface MyMembership {
@@ -84,6 +94,10 @@ export interface MyMembership {
     sportType: string
     validityDays: number
     memberPrice: number
+    dayOption: 'no_preference' | 'weekday' | 'weekend'
+    equipmentOption: 'no_preference' | 'with_equipment' | 'without_equipment' | 'bundling_mizone'
+    startTime: string | null
+    endTime: string | null
   }
   tenant: { id: string; name: string; slug: string }
   remainingSessions: number
@@ -93,6 +107,7 @@ export interface MyMembership {
   status: 'active' | 'expired' | 'depleted' | 'cancelled'
   totalSessionsGenerated: number
   createdAt: string
+  latestPayment: { status: string; totalAmount: number; method: string | null } | null
 }
 
 export async function getMembershipPackages(params: { sportType?: string; resourceId?: string } = {}) {
@@ -102,6 +117,19 @@ export async function getMembershipPackages(params: { sportType?: string; resour
 
 export async function getAdditionalPricingPackages(params: { sportType?: string; tenant?: string } = {}) {
   const response = await api.get<ApiSuccess<AdditionalPricingPackage[]>>('/sports/pricing/packages', { params })
+  return response.data.data
+}
+
+export async function previewMembershipPayment(
+  packageId: string,
+  additionalPackageIds: string[],
+  paymentChannel: MembershipPaymentChannel,
+) {
+  const response = await api.post<ApiSuccess<MembershipPaymentPreview>>('/sports/membership/payment-preview', {
+    packageId,
+    additionalPackageIds,
+    paymentChannel,
+  })
   return response.data.data
 }
 
@@ -129,7 +157,7 @@ export interface MembershipDetail extends MyMembership {
       resource: { id: string; name: string }
     }
   }>
-  payments: Array<{ id: string; amount: number; totalAmount: number; status: string; paymentType: string; createdAt: string; midtransOrderId: string; method?: string | null; paymentDetails?: unknown; snapToken?: string | null; redirectUrl?: string | null }>
+  payments: Array<{ id: string; amount: number; adminFee: number; totalAmount: number; status: string; paymentType: string; createdAt: string; paidAt: string | null; midtransOrderId: string; method?: string | null; paymentDetails?: unknown; snapToken?: string | null; redirectUrl?: string | null }>
 }
 
 export async function getMembershipDetail(id: string) {

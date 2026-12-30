@@ -70,7 +70,7 @@ export interface BookingSummary {
 	totalPriceFormatted: string
 	createdAt: string
 	resource: { id: string; name: string; slug: string }
-	latestPayment: { id: string; status: string; method: string | null; paidAt: string | null } | null
+	latestPayment: { id: string; status: string; method: string | null; paidAt: string | null; totalAmount: number } | null
 }
 
 export interface BookingPrice {

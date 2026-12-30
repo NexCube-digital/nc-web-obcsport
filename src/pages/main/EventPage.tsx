@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { CircleAlert } from 'lucide-react'
 import NavbarDashboard from '../../components/layout/Navbar'
 import DeferredFooter from '../../components/layout/DeferredFooter'
 import DeferredSection from '../../components/layout/DeferredSection'
@@ -20,7 +21,7 @@ const FONT_MONTSERRAT = "font-['Montserrat',sans-serif]"
 function OrderPage() {
   const { t } = useTranslation()
   const contact = usePublicSiteContact()
-  const eventWhatsAppUrl = getWhatsAppHref(contact.whatsappPic || contact.whatsapp)
+  const eventWhatsAppUrl = getWhatsAppHref(contact.whatsapp)
   const reservationSteps = t('event.steps', { returnObjects: true }) as ReservationStep[]
   const handleContactWhatsApp = () => {
     if (!eventWhatsAppUrl) return
@@ -71,9 +72,7 @@ function OrderPage() {
 
             {/* Kotak peringatan kebijakan pembatalan */}
             <div className="mt-6 flex items-start gap-1.5 rounded-lg border border-[#C00000] bg-[#FDF2F2] px-3 py-3">
-              <span className="text-xs leading-[18px]" aria-hidden="true">
-                ⚠️
-              </span>
+              <CircleAlert size={16} className="mt-0.5 shrink-0 text-[#C00000]" aria-hidden="true" />
               <p className="text-xs leading-[18px] font-heading text-[#C00000]">
                 {t('event.cancellationPolicy')}
               </p>

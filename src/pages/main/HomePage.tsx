@@ -137,7 +137,7 @@ function HomePage() {
     <div className="flex min-h-screen flex-col overflow-x-clip bg-white font-body text-[#343133]">
       <NavbarDashboard userName={userName} />
 
-      <main className="mx-auto w-full max-w-[1248px] flex-1 px-3 pt-4 pb-10 min-[360px]:px-4 sm:px-6 sm:pt-6 sm:pb-16">
+      <main className="mx-auto w-full max-w-[1248px] flex-1 px-3 pt-4 pb-4 min-[360px]:px-4 sm:px-6 sm:pt-6 sm:pb-6">
         <ScrollReveal>
           <Hero
             userName={userName}
@@ -162,8 +162,7 @@ function HomePage() {
 
         <DeferredSection
           startAfterScroll={isMobile}
-          className="min-h-[1213px] md:min-h-[1000px] lg:min-h-[720px]"
-          placeholderClassName="min-h-[1213px] md:min-h-[1000px] lg:min-h-[720px]"
+          placeholderClassName="min-h-[240px]"
         >
           <Court
             submittedSearch={submittedSearch}

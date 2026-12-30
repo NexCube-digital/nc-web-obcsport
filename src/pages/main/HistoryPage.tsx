@@ -52,7 +52,9 @@ function HistoryPage() {
   const [bookingResult, membershipResult] = historyQuery.data ?? []
   const bookingTransactions = useMemo(
     () => bookingResult?.status === 'fulfilled'
-      ? bookingResult.value.bookings.map((booking) => mapBooking(booking, locale))
+      ? bookingResult.value.bookings
+        .filter((booking) => booking.bookingType !== 'membership')
+        .map((booking) => mapBooking(booking, locale))
       : [],
     [bookingResult, locale],
   )
@@ -65,11 +67,11 @@ function HistoryPage() {
   const transactions: Transaction[] = useMemo(() => [
     ...bookingTransactions.map((item) => item.desktop),
     ...membershipTransactions.map((item) => item.desktop),
-  ], [bookingTransactions, membershipTransactions])
+  ].sort((first, second) => second.sortTimestamp - first.sortTimestamp), [bookingTransactions, membershipTransactions])
   const mobileTransactions: MobileTransaction[] = useMemo(() => [
     ...bookingTransactions.map((item) => item.mobile),
     ...membershipTransactions.map((item) => item.mobile),
-  ], [bookingTransactions, membershipTransactions])
+  ].sort((first, second) => second.sortTimestamp - first.sortTimestamp), [bookingTransactions, membershipTransactions])
   const isLoading = historyQuery.isPending
   const errorNotified = useRef(false)
 

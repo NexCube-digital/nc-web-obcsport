@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Check, ChevronDown, Copy, House } from 'lucide-react'
+import { Check, ChevronDown, Copy, Download, House } from 'lucide-react'
 import type { DirectPaymentInfo } from '../../services/paymentService'
 import { useTranslation } from 'react-i18next'
 import usePublicSiteContact from '../../hooks/usePublicSiteContact'
 import { getWhatsAppHref } from '../../services/siteContactService'
 import { formatRupiah } from '../../utils/formatters'
 import QRCode from 'qrcode'
+import downloadQrImage from '../../utils/downloadQrImage'
 
 export interface PendingBookingItem {
   id: string
@@ -240,6 +241,15 @@ function PendingOrderModal({
               <p className="font-heading text-xs font-bold text-[#121212]">QRIS Pembayaran</p>
               <img src={paymentInfo?.qrUrl || qrDataUrl || ''} alt={t('payment.pending.qrAlt')} className="mx-auto mt-2 max-h-[220px] max-w-full rounded-lg bg-white object-contain" />
               <p className="mt-2 text-[10px] leading-4 text-[#6F6B6E]">Pindai QR menggunakan aplikasi bank atau dompet digital.</p>
+              {paymentInfo?.channel === 'qris' && (
+                <button
+                  type="button"
+                  onClick={() => void downloadQrImage({ qrUrl: paymentInfo.qrUrl, qrString: paymentInfo.qrString }, 'kode-pembayaran-qris.png')}
+                  className="mx-auto mt-2 inline-flex h-9 items-center gap-2 rounded-lg border border-[#D4D4D4] px-3 font-heading text-xs font-bold text-[#404F14] transition-colors hover:bg-[#F5FAF3]"
+                >
+                  <Download size={15} /> {t('payment.instructions.downloadQr')}
+                </button>
+              )}
             </section>
           )}
 

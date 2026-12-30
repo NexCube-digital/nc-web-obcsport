@@ -73,17 +73,6 @@ function TikTokLogo({ className = 'h-[14px] w-[14px]' }: { className?: string })
 	)
 }
 
-function WhatsAppSocialIcon({ className = 'h-[16px] w-[16px]' }: { className?: string }) {
-	return (
-		<svg viewBox="0 0 33 33" aria-hidden="true" className={`${className} fill-current`}>
-			<path
-				fillRule="evenodd"
-				clipRule="evenodd"
-				d="M25.8199 23.0456C25.4266 24.159 23.8631 25.08 22.6163 25.3494C21.7627 25.5306 20.6497 25.6739 16.8994 24.1199C12.6872 22.3747 6.83808 16.1584 6.83808 12.0217C6.83808 9.91575 8.05229 7.46353 10.1755 7.46353C11.1972 7.46353 11.4224 7.48345 11.7586 8.28989C12.1519 9.24 13.1115 11.5809 13.2257 11.8208C13.6974 12.8052 12.7459 13.3814 12.0556 14.2385C11.8353 14.4965 11.5856 14.7754 11.8647 15.2554C12.1421 15.7255 13.1017 17.2895 14.5117 18.5448C16.3331 20.1676 17.81 20.6856 18.3388 20.9061C18.7321 21.0693 19.2021 21.0312 19.4893 20.7244C19.8533 20.3309 20.3053 19.6781 20.7656 19.035C21.0903 18.5746 21.5032 18.5171 21.9357 18.6803C22.2278 18.7816 25.9406 20.5058 26.0973 20.7818C26.2132 20.9825 26.2132 21.9323 25.8199 23.0456ZM16.3233 0H16.3151C7.31787 0 0 7.32009 0 16.32C0 19.8886 1.15057 23.1994 3.10734 25.8849L1.07387 31.9491L7.34565 29.945C9.92584 31.6525 13.0054 32.64 16.3233 32.64C25.3205 32.64 32.64 25.3199 32.64 16.32C32.64 7.32009 25.3205 0 16.3233 0Z"
-			/>
-		</svg>
-	)
-}
 
 /* Tautan pengembang, dipakai di versi mobile dan desktop */
 function NexcubeLink() {
@@ -147,11 +136,6 @@ function Footer() {
 	}, [])
 
 	return (
-		/*
-		 * Mobile: tinggi minimal = tinggi layar, tapi dibatasi maksimal 820px lewat min(100svh,820px)
-		 * supaya di layar sangat tinggi (mis. lebar 300–700 x tinggi 1600) footer tidak melar
-		 * dan isinya tidak "mengambang". Di tablet (md) tinggi mengikuti isi.
-		 */
 		<footer
 			id="kontak"
 			className="flex min-h-[min(100svh,820px)] flex-col bg-white p-2 sm:px-[34px] sm:py-[20px] md:min-h-0 lg:block lg:pb-[20px]"
@@ -292,12 +276,12 @@ function Footer() {
 								</li>
 								<li className="flex items-start gap-3 md:gap-2">
 									<MapPin size={15} className="mt-[3px] shrink-0 md:mt-[2px] lg:mt-[3px]" />
-									{/* Rata kiri di tablet (kolom sempit), rata justify hanya di desktop seperti desain asli */}
-									<a
-										href={contact.maps}
-										target="_blank"
-										rel="noreferrer"
-										className="text-left transition-colors hover:text-[#CDF178] lg:text-justify"
+										{/* Rata kiri konsisten agar pemenggalan alamat tetap natural. */}
+										<a
+											href={contact.maps}
+											target="_blank"
+											rel="noreferrer"
+											className="text-left leading-5 transition-colors hover:text-[#CDF178] lg:leading-4"
 									>
 										{contact.address}
 									</a>
@@ -348,23 +332,12 @@ function Footer() {
 							{t('footer.developedBy')} <NexcubeLink />
 						</p>
 
-						{/* Bahasa + ikon sosial versi desktop; di mobile/tablet ikon sosial sudah ada di bagian atas */}
-						<div className="hidden items-center gap-6 lg:flex">
+						{/* Bahasa versi desktop */}
+						<div className="hidden items-center lg:flex">
 							<span className="flex items-center gap-2">
 								<Globe width={15.5} height={15.5} className="text-white" />
 								{i18n.language === 'en' ? t('footer.english') : t('footer.indonesian')}
 							</span>
-							<div className="flex items-center gap-5">
-								<a href={whatsappHref(contact.whatsapp)} target="_blank" rel="noreferrer" aria-label="WhatsApp OBC Group" className="text-white transition-colors hover:text-[#CDF178]">
-								<WhatsAppSocialIcon className="h-5 w-5" />
-								</a>
-								<a href={contact.tiktok} target="_blank" rel="noreferrer" aria-label="TikTok OBC Group" className="text-white transition-colors hover:text-[#CDF178]">
-								<TikTokLogo className="h-5 w-5 bg-white text-black" />
-								</a>
-								<a href={contact.instagram} target="_blank" rel="noreferrer" aria-label="Instagram OBC Group" className="text-white transition-colors hover:text-[#CDF178]">
-								<InstagramLogo className="h-5 w-5" />
-								</a>
-							</div>
 						</div>
 					</div>
 				</div>

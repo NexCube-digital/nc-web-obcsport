@@ -20,7 +20,8 @@ function MobileTransactionList({ transactions, hasNoTransactions, isLoading, onD
         ) : transactions.length > 0 ? (
           <ul className="mt-4 min-h-[420px] space-y-4">
             {transactions.map((transaction) => {
-              const badge = MOBILE_STATUS_BADGE[transaction.status]
+              const badge = MOBILE_STATUS_BADGE[transaction.status] ?? MOBILE_STATUS_BADGE.pending
+              const statusLabel = t(`history.status.${badge.label}`, { defaultValue: badge.label }) || badge.label
               return (
                 <li
                   key={transaction.id}
@@ -28,7 +29,7 @@ function MobileTransactionList({ transactions, hasNoTransactions, isLoading, onD
                 >
                   <div className="flex items-center justify-between">
                     <span className={`rounded border px-2 py-0.5 text-[10px] font-heading font-bold ${badge.className}`}>
-                      {t(`history.status.${badge.label}`)}
+                      {statusLabel}
                     </span>
                     <span className="text-xs text-[#6F6B6E]">{transaction.date}</span>
                   </div>

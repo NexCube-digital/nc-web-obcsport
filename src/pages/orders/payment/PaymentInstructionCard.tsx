@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Check, Copy } from 'lucide-react'
+import { Check, Copy, Download } from 'lucide-react'
 import type { DirectPaymentInfo } from '../../../services/paymentService'
 import { useTranslation } from 'react-i18next'
+import downloadQrImage from '../../../utils/downloadQrImage'
 
 export interface PaymentBookingItem {
   id: string
@@ -160,6 +161,15 @@ function PaymentInstructionCard({ info, totalLabel, bookings = [], onCheckStatus
             <p className="font-heading text-xs text-[#6F6B6E]">
               {t('payment.instructions.scanQr')}
             </p>
+            {info.channel === 'qris' && (
+              <button
+                type="button"
+                onClick={() => void downloadQrImage({ qrUrl: info.qrUrl, qrString: info.qrString }, 'kode-pembayaran-qris.png')}
+                className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#D4D4D4] px-3 font-heading text-xs font-bold text-[#404F14] transition-colors hover:bg-[#F5FAF3]"
+              >
+                <Download size={15} /> {t('payment.instructions.downloadQr')}
+              </button>
+            )}
           </div>
         )}
 

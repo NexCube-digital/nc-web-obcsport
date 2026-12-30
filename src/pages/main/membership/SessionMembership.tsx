@@ -9,56 +9,27 @@ import lapangF1 from '../../../assets/images/lapang/Lapang F1.webp'
 import NavbarDashboard from '../../../components/layout/Navbar'
 import DeferredFooter from '../../../components/layout/DeferredFooter'
 import { getFacilityAvailability, getFacilityCalendar, getSportsFacilities, type FacilityAvailability, type SportsFacility } from '../../../services/facilityService'
-import { getAdditionalPricingPackages, type AdditionalPricingPackage, type MembershipPackage, type MembershipSchedule } from '../../../services/membershipService'
+import { type MembershipPackage, type MembershipSchedule } from '../../../services/membershipService'
 import { queryKeys } from '../../../utils/queryKeys'
 import { isDateAllowedForMembership, isPastSlot, timeToMinutes, toDateKey } from '../../../utils/orders/checkoutDateUtils'
-
-const SPORT_LABELS: Record<string, string> = {
-  futsal: 'Futsal',
-  badminton: 'Badminton',
-  basketball: 'Basket',
-  volleyball: 'Voli',
-  pickleball: 'Pickleball',
-  tennis: 'Tenis',
-  table_tennis: 'Tenis Meja',
-  billiard: 'Biliard',
-  swimming: 'Renang',
-  sepakbola: 'Sepak Bola',
-  event: 'Event',
-  other: 'Olahraga Lainnya',
-}
-
-const formatDayOption = (dayOption: AdditionalPricingPackage['dayOption']) => {
-  if (dayOption === 'weekday') return 'Hari kerja (Senin-Jumat)' 
-  if (dayOption === 'weekend') return 'Akhir pekan (Sabtu-Minggu)' 
-  return 'Semua hari'
-}
-
-const formatDuration = (durationMinutes: number) => {
-  const hours = durationMinutes / 60
-  return Number.isInteger(hours) ? `${hours} jam` : `${hours.toFixed(1)} jam`
-}
 
 interface SessionMembershipProps {
   selectedPackage: MembershipPackage
   schedules: MembershipSchedule[]
   facilities: SportsFacility[]
-  initialAdditionalPackages?: AdditionalPricingPackage[]
   onUpdateSchedule: (index: number, patch: Partial<MembershipSchedule>) => void
-  onAllSessionsReady: (additionalPackages: AdditionalPricingPackage[]) => void
+  onAllSessionsReady: () => void
 }
 
-export function SessionMembership({ selectedPackage, schedules, facilities, initialAdditionalPackages = [], onUpdateSchedule, onAllSessionsReady }: SessionMembershipProps) {
+export function SessionMembership({ selectedPackage, schedules, facilities, onUpdateSchedule, onAllSessionsReady }: SessionMembershipProps) {
   const { t, i18n } = useTranslation()
   const locale = i18n.resolvedLanguage?.startsWith('en') ? 'en-US' : 'id-ID'
   const today = new Date()
   const membershipStartKey = toDateKey(today.getFullYear(), today.getMonth(), today.getDate())
-  const [activeSession, setActiveSession] = useState(0)
+  const activeSession = 0
   const [viewYear, setViewYear] = useState(today.getFullYear())
   const [viewMonth, setViewMonth] = useState(today.getMonth())
   const [currentTime, setCurrentTime] = useState(() => new Date())
-  const [showAdditionalPackages, setShowAdditionalPackages] = useState(false)
-  const [selectedAdditionalPackages, setSelectedAdditionalPackages] = useState<AdditionalPricingPackage[]>(initialAdditionalPackages)
   useEffect(() => {
     const timer = window.setInterval(() => setCurrentTime(new Date()), 30_000)
     return () => window.clearInterval(timer)
@@ -66,30 +37,12 @@ export function SessionMembership({ selectedPackage, schedules, facilities, init
   const [selectedDate, setSelectedDate] = useState(schedules[0]?.bookingDate || '')
   const initialWindowDate = schedules.find((schedule) => schedule.bookingDate)?.bookingDate ?? ''
   const [membershipWindowStartKey, setMembershipWindowStartKey] = useState(initialWindowDate)
-  const additionalPackagesQuery = useQuery({
-    queryKey: ['additional-pricing-packages', selectedPackage.tenant.slug, selectedPackage.sportType],
-    queryFn: () => getAdditionalPricingPackages({ tenant: selectedPackage.tenant.slug, sportType: selectedPackage.sportType }),
-  })
   const membershipWindowExpiry = useMemo(() => {
     if (!membershipWindowStartKey) return ''
     const start = new Date(`${membershipWindowStartKey}T00:00:00`)
     start.setDate(start.getDate() + selectedPackage.validityDays)
     return toDateKey(start.getFullYear(), start.getMonth(), start.getDate())
   }, [membershipWindowStartKey, selectedPackage.validityDays])
-
-  const compatibilityTimeToMinutes = (time: string | null) => time ? timeToMinutes(time) : null
-  const availableAdditionalPackages = useMemo(() => (additionalPackagesQuery.data ?? []).filter((candidate) => {
-    if (candidate.sportType && candidate.sportType !== selectedPackage.sportType) return false
-    if (selectedPackage.dayOption !== 'no_preference' && candidate.dayOption !== 'no_preference' && selectedPackage.dayOption !== candidate.dayOption) return false
-    const baseStart = compatibilityTimeToMinutes(selectedPackage.startTime)
-    const baseEnd = compatibilityTimeToMinutes(selectedPackage.endTime)
-    const candidateStart = compatibilityTimeToMinutes(candidate.startTime)
-    const candidateEnd = compatibilityTimeToMinutes(candidate.endTime)
-    if (baseStart !== null && baseEnd !== null && candidateStart !== null && candidateEnd !== null) {
-      if (baseStart >= candidateEnd || candidateStart >= baseEnd) return false
-    }
-    return true
-  }), [additionalPackagesQuery.data, selectedPackage])
 
   const schedule = schedules[activeSession]
   const selectedFacility = facilities.find((facility) => facility.id === schedule?.resourceId) ?? null
@@ -235,15 +188,22 @@ export function SessionMembership({ selectedPackage, schedules, facilities, init
       .format(new Date(`${bookingDate}T00:00:00`))
   }, [locale, schedule?.bookingDate])
 
-  const selectSession = (index: number) => {
-    setActiveSession(index)
-    setSelectedDate(schedules[index]?.bookingDate ?? '')
-  }
-
   const chooseFacility = (facilityId: string) => {
     setSelectedDate('')
-    onUpdateSchedule(activeSession, { resourceId: facilityId, bookingDate: '', startTime: '', endTime: '' })
+    schedules.forEach((_, index) => onUpdateSchedule(index, { resourceId: facilityId, bookingDate: '', startTime: '', endTime: '' }))
   }
+
+  useEffect(() => {
+    if (facilities.length !== 1 || schedule?.resourceId) return
+    const soleFacilityId = facilities[0]?.id
+    if (!soleFacilityId) return
+    Array.from({ length: selectedPackage.totalSessions }, (_, index) => onUpdateSchedule(index, {
+      resourceId: soleFacilityId,
+      bookingDate: '',
+      startTime: '',
+      endTime: '',
+    }))
+  }, [facilities, schedule?.resourceId, selectedPackage.totalSessions, onUpdateSchedule])
 
   const chooseDate = (day: number) => {
     if (!schedule?.resourceId) {
@@ -257,19 +217,21 @@ export function SessionMembership({ selectedPackage, schedules, facilities, init
         : t('membership.schedule.weekendOnly'))
       return
     }
-    const windowStart = membershipWindowStartKey || date
-    const windowExpiry = new Date(`${windowStart}T00:00:00`)
+    const windowExpiry = new Date(`${date}T00:00:00`)
     windowExpiry.setDate(windowExpiry.getDate() + selectedPackage.validityDays)
     const windowExpiryKey = toDateKey(windowExpiry.getFullYear(), windowExpiry.getMonth(), windowExpiry.getDate())
-
-    if (!membershipWindowStartKey) {
-      setMembershipWindowStartKey(date)
-    } else if (date < membershipWindowStartKey || date > windowExpiryKey) {
+    const recurringDates = Array.from({ length: selectedPackage.totalSessions }, (_, index) => {
+      const recurringDate = new Date(`${date}T00:00:00`)
+      recurringDate.setDate(recurringDate.getDate() + (index * 7))
+      return toDateKey(recurringDate.getFullYear(), recurringDate.getMonth(), recurringDate.getDate())
+    })
+    if (recurringDates.some((recurringDate) => recurringDate > windowExpiryKey)) {
       toast.error(t('membership.schedule.validityRange', { date: windowExpiryKey }))
       return
     }
+    setMembershipWindowStartKey(date)
     setSelectedDate(date)
-    onUpdateSchedule(activeSession, { bookingDate: date })
+    recurringDates.forEach((bookingDate, index) => onUpdateSchedule(index, { bookingDate, startTime: '', endTime: '' }))
   }
 
   const chooseTime = (time: string) => {
@@ -298,21 +260,19 @@ export function SessionMembership({ selectedPackage, schedules, facilities, init
       return
     }
     const endTime = `${String(Math.floor(endMinutes / 60)).padStart(2, '0')}:${String(endMinutes % 60).padStart(2, '0')}`
-    onUpdateSchedule(activeSession, { startTime: time, endTime })
+    schedules.forEach((_, index) => onUpdateSchedule(index, { startTime: time, endTime }))
   }
 
   const confirmSession = () => {
-    if (!schedule?.bookingDate || !schedule.startTime || !schedule.endTime) {
+    const scheduleComplete = schedules.length === selectedPackage.totalSessions && schedules.every((item) =>
+      item.bookingDate && item.startTime && item.endTime && item.endTime > item.startTime,
+    )
+    if (!scheduleComplete) {
       toast.error(t('membership.schedule.completeSession'))
       return
     }
-    if (activeSession < schedules.length - 1) {
-      setActiveSession((current) => current + 1)
-      setSelectedDate(schedules[activeSession + 1]?.bookingDate ?? '')
-    } else {
-      toast.success(t('membership.schedule.allSessionsReady'))
-      onAllSessionsReady(selectedAdditionalPackages)
-    }
+    toast.success(t('membership.schedule.allSessionsReady'))
+    onAllSessionsReady()
   }
 
   const changeMonth = (step: number) => {
@@ -338,19 +298,6 @@ export function SessionMembership({ selectedPackage, schedules, facilities, init
         <span className="rounded-full bg-[#EFF6EC] px-3 py-1 text-xs font-bold text-[#404F14]">
           {t('membership.schedule.filled', { booked: schedules.filter((item) => item.bookingDate).length, total: selectedPackage.totalSessions })}
         </span>
-      </div>
-
-      <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
-        {schedules.map((item, index) => (
-          <button
-            key={`${selectedPackage.id}-${index}`}
-            type="button"
-            onClick={() => selectSession(index)}
-            className={`h-10 shrink-0 rounded-lg px-4 text-xs font-heading font-bold ${activeSession === index ? 'bg-[#404F14] text-white' : item.bookingDate ? 'border border-[#404F14] bg-[#F5FAF3] text-[#404F14]' : 'border border-[#D4D4D4] bg-white text-[#6F6B6E]'}`}
-          >
-            {t('membership.schedule.session', { number: index + 1 })}
-          </button>
-        ))}
       </div>
 
       <div className="mt-4 grid items-start gap-5 lg:grid-cols-[minmax(240px,360px)_minmax(0,1fr)]">
@@ -386,17 +333,45 @@ export function SessionMembership({ selectedPackage, schedules, facilities, init
           </div>
 
           {!selectedPackage.resource && (
-            <label className="mt-4 block">
-              <span className="mb-1 block text-[10px] font-bold text-[#6F6B6E]">{t('membership.schedule.sessionFacility', { number: activeSession + 1 })}</span>
-              <select
-                value={schedule?.resourceId ?? ''}
-                onChange={(event) => chooseFacility(event.target.value)}
-                className="h-11 w-full rounded-lg border border-[#D4D4D4] bg-white px-3 text-xs text-[#343133]"
-              >
-                <option value="">{t('membership.schedule.chooseFacility')}</option>
-                {facilities.map((facility) => <option key={facility.id} value={facility.id}>{facility.name}</option>)}
-              </select>
-            </label>
+            <fieldset className="mt-4 block">
+              <legend className="mb-2 block text-[10px] font-bold text-[#6F6B6E]">{t('membership.schedule.chooseFacility')}</legend>
+              {facilities.length === 0 ? (
+                <p className="rounded-lg border border-dashed border-[#D4D4D4] p-3 text-[11px] text-[#6F6B6E]">{t('membership.schedule.facilitiesLoadError')}</p>
+              ) : (
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+                  {facilities.map((facility) => {
+                    const selected = schedule?.resourceId === facility.id
+                    return (
+                      <label
+                        key={facility.id}
+                        className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 transition-colors ${selected ? 'border-[#404F14] bg-[#F5FAF3]' : 'border-[#D4D4D4] bg-white hover:border-[#404F14]'}`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={selected}
+                          onChange={(event) => {
+                            if (event.target.checked) chooseFacility(facility.id)
+                          }}
+                          className="sr-only"
+                        />
+                        <span className={`grid size-5 shrink-0 place-items-center rounded border ${selected ? 'border-[#404F14] bg-[#404F14] text-white' : 'border-[#D4D4D4] bg-white text-transparent'}`}>
+                          <span className="text-xs font-bold">✓</span>
+                        </span>
+                        {facility.imageUrl ? (
+                          <img src={facility.imageUrl} alt="" loading="lazy" decoding="async" className="size-12 shrink-0 rounded-lg object-cover" />
+                        ) : (
+                          <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-[#EEF1E8] text-[10px] font-bold text-[#657A2C]">OBC</span>
+                        )}
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-xs font-bold text-[#343133]">{facility.name}</span>
+                          <span className="mt-1 block truncate text-[10px] text-[#6F6B6E]">{facility.location?.name ?? 'OBC Sport Center'}</span>
+                        </span>
+                      </label>
+                    )
+                  })}
+                </div>
+              )}
+            </fieldset>
           )}
         </div>
 
@@ -404,7 +379,9 @@ export function SessionMembership({ selectedPackage, schedules, facilities, init
           <h5 className="flex items-center gap-2 font-heading text-lg font-bold text-[#343133]">
             <CalendarDays size={18} /> {t('membership.schedule.chooseDateTime')}
           </h5>
-          <p className="mt-1 text-xs text-[#6F6B6E]">{t('membership.schedule.availabilityHint')}</p>
+          <p className="mt-1 text-xs leading-5 text-[#6F6B6E]">
+            {t('membership.schedule.recurringHint', { count: selectedPackage.totalSessions })}
+          </p>
 
           <BookingScheduleSelector
             viewYear={viewYear}
@@ -432,62 +409,11 @@ export function SessionMembership({ selectedPackage, schedules, facilities, init
             onChangeDuration={() => undefined}
             onResetDate={() => setSelectedDate('')}
             onConfirmSchedule={confirmSession}
-            minDate={membershipWindowStartKey || membershipStartKey}
+            minDate={membershipStartKey}
             maxDate={membershipWindowExpiry || undefined}
             allowedDayOption={selectedPackage.dayOption}
           />
 
-          <div className="mt-4 rounded-lg border border-[#DDE2D7] p-3">
-            <button type="button" onClick={() => setShowAdditionalPackages((current) => !current)} className="flex w-full items-center justify-between gap-3 text-left">
-              <span className="min-w-0 flex-1">
-                <span className="block text-xs font-bold text-[#343133]">Paket tambahan</span>
-                {selectedAdditionalPackages.length ? (
-                  <span className="mt-1 block text-[10px] leading-4 text-[#6F6B6E]">
-                    <span className="font-bold text-[#404F14]">{selectedAdditionalPackages.length} paket dipilih</span>
-                    <span className="mt-0.5 block wrap-break-word">
-                      {selectedAdditionalPackages.map((pkg) => pkg.name).join(', ')}
-                    </span>
-                  </span>
-                ) : (
-                  <span className="mt-0.5 block text-[10px] text-[#6F6B6E]">Lihat paket yang sesuai</span>
-                )}
-              </span>
-              <span className="shrink-0 text-xs font-bold text-[#404F14]">{showAdditionalPackages ? 'Tutup' : 'Pilih'}</span>
-            </button>
-            {showAdditionalPackages && (
-              <div className="mt-3 space-y-2">
-                {additionalPackagesQuery.isPending && <p className="text-[11px] text-[#6F6B6E]">Memuat paket...</p>}
-                {!additionalPackagesQuery.isPending && availableAdditionalPackages.length === 0 && <p className="text-[11px] text-[#6F6B6E]">Tidak ada paket tambahan yang sesuai.</p>}
-                {availableAdditionalPackages.map((pkg) => {
-                  const selected = selectedAdditionalPackages.some((item) => item.id === pkg.id)
-                  return (
-                    <button
-                      key={pkg.id}
-                      type="button"
-                      onClick={() => setSelectedAdditionalPackages((current) => selected ? current.filter((item) => item.id !== pkg.id) : [...current, pkg])}
-                      className={`w-full rounded-lg border p-3 text-left ${selected ? 'border-[#404F14] bg-[#F5FAF3]' : 'border-[#D4D4D4] bg-white'}`}
-                    >
-                      <span className="flex items-start justify-between gap-3">
-                        <span className="text-xs font-bold text-[#343133]">{pkg.name}</span>
-                        <span className="shrink-0 text-xs font-bold text-[#404F14]">{pkg.packagePriceFormatted}</span>
-                      </span>
-                      {pkg.description && <span className="mt-1.5 block text-[10px] leading-4 text-[#6F6B6E]">{pkg.description}</span>}
-                      <dl className="mt-2 grid gap-1.5 border-t border-[#E5E5E5] pt-2 text-[10px] sm:grid-cols-2">
-                        <div><dt className="text-[#8A8588]">Waktu</dt><dd className="mt-0.5 font-bold text-[#343133]">{pkg.startTime && pkg.endTime ? `${pkg.startTime}-${pkg.endTime}` : 'Semua waktu'}</dd></div>
-                        <div><dt className="text-[#8A8588]">Hari</dt><dd className="mt-0.5 font-bold text-[#343133]">{formatDayOption(pkg.dayOption)}</dd></div>
-                        <div><dt className="text-[#8A8588]">Olahraga</dt><dd className="mt-0.5 font-bold text-[#343133]">{pkg.sportType ? (SPORT_LABELS[pkg.sportType] ?? pkg.sportType) : 'Semua olahraga'}</dd></div>
-                        <div><dt className="text-[#8A8588]">Durasi</dt><dd className="mt-0.5 font-bold text-[#343133]">{formatDuration(pkg.durationMinutes)}</dd></div>
-                        {pkg.resource?.name && <div className="sm:col-span-2"><dt className="text-[#8A8588]">Lapangan</dt><dd className="mt-0.5 font-bold text-[#343133]">{pkg.resource.name}</dd></div>}
-                      </dl>
-                    </button>
-                  )
-                })}
-                <button type="button" onClick={() => setShowAdditionalPackages(false)} className="h-10 w-full rounded-lg bg-[#404F14] text-xs font-bold text-white">
-                  Simpan paket tambahan
-                </button>
-              </div>
-            )}
-          </div>
         </div>
       </div>
     </section>
@@ -497,7 +423,6 @@ export function SessionMembership({ selectedPackage, schedules, facilities, init
 interface SessionPageState {
   package: MembershipPackage
   schedules?: MembershipSchedule[]
-  additionalPackages?: AdditionalPricingPackage[]
 }
 
 export default function SessionMembershipPage() {
@@ -541,12 +466,12 @@ export default function SessionMembershipPage() {
     schedule.resourceId && schedule.bookingDate && schedule.startTime && schedule.endTime && schedule.endTime > schedule.startTime,
   )
 
-  const continueToPayment = (additionalPackages: AdditionalPricingPackage[] = []) => {
+  const continueToPayment = () => {
     if (!schedulesComplete) {
       toast.error(t('membership.schedule.completeAll'))
       return
     }
-    navigate('/pay-membership', { state: { package: state.package, schedules, additionalPackages } })
+    navigate('/pay-membership', { state: { package: state.package, schedules } })
   }
 
   return (
@@ -562,7 +487,6 @@ export default function SessionMembershipPage() {
             selectedPackage={state.package}
             schedules={schedules}
             facilities={facilities}
-            initialAdditionalPackages={state.additionalPackages}
             onUpdateSchedule={updateSchedule}
             onAllSessionsReady={continueToPayment}
           />
