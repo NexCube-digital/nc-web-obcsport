@@ -245,6 +245,7 @@ const SPORT_ICONS = {
   volleyball: 'basket',
   pickleball: 'pickleball',
   tennis: 'sepakbola',
+  table_tennis: 'tenismeja',
   billiard: 'biliard',
   sepakbola: 'sepakbola',
   swimming: 'sepakbola',
