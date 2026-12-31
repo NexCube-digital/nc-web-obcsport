@@ -41,17 +41,17 @@ export default function BookingModal({ selected, date, bookingDate, language, on
 	const checkoutEndTime = sport === 'sepakbola'
 		? minutesToTime(slot.startMinute + duration)
 		: slot.endTime
-	const status = isPastSlot(bookingDate, slot.startTime, new Date())
-		? t('bookingPage.past')
-		: slot.status === 'available'
-		? t('bookingPage.available')
-		: slot.status === 'booked'
-			? t('bookingPage.occupied')
-			: slot.status === 'locked'
-				? t('bookingPage.processing')
-				: slot.status === 'maintenance'
-					? t('bookingPage.maintenance')
-					: t('bookingPage.closed')
+	const status = slot.status === 'booked'
+		? t('bookingPage.occupied')
+		: isPastSlot(bookingDate, slot.startTime, new Date())
+			? t('bookingPage.past')
+			: slot.status === 'available'
+				? t('bookingPage.available')
+				: slot.status === 'locked'
+					? t('bookingPage.processing')
+					: slot.status === 'maintenance'
+						? t('bookingPage.maintenance')
+						: t('bookingPage.closed')
 	const checkoutFacility: FacilityCard = {
 		id: facility.id,
 		name: facility.name,

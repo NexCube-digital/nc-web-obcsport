@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { preload } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useIsMobile } from '../../hooks/useIsMobile'
@@ -25,12 +26,13 @@ const MOBILE_HERO_IMAGE_DIMENSIONS = [
 	{ width: 640, height: 853 },
 	{ width: 640, height: 480 },
 ]
-
 type HeroImageStackProps = {
 	activeSlide: number
 	transitionId: number
 	images: string[]
 	dimensions: { width: number; height: number }[]
+	mobileImages?: string[]
+	mobileDimensions?: { width: number; height: number }[]
 	alt: string
 	imageClassName: string
 	incomingClassName: string
@@ -42,6 +44,8 @@ function HeroImageStack({
 	transitionId,
 	images,
 	dimensions,
+	mobileImages,
+	mobileDimensions,
 	alt,
 	imageClassName,
 	incomingClassName,
@@ -60,6 +64,9 @@ function HeroImageStack({
 			{slidesToRender.map((slide) => {
 				const isIncoming = slide === incomingSlide
 				const isVisible = isIncoming ? isIncomingVisible : !isIncomingVisible
+				const mobileFocusClass = mobile && dimensions[slide].width > dimensions[slide].height
+					? 'scale-[1.32] [transform-origin:center_78%]'
+					: ''
 				const image = (
 					<img
 						key={slide}
@@ -71,7 +78,7 @@ function HeroImageStack({
 						decoding="async"
 						width={dimensions[slide].width}
 						height={dimensions[slide].height}
-						className={`hero-crossfade ${isIncoming ? incomingClassName : imageClassName}`}
+						className={`hero-crossfade ${isIncoming ? incomingClassName : imageClassName} ${mobileFocusClass}`}
 						style={{ opacity: isVisible ? 1 : 0 }}
 						onLoad={isIncoming ? () => {
 							if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -92,7 +99,13 @@ function HeroImageStack({
 
 				return mobile ? (
 					<picture key={slide}>
-						<source media="(max-width: 767px)" srcSet={images[slide]} />
+						{mobileImages?.[slide] && (
+							<source
+								media="(max-width: 767px)"
+								srcSet={`${mobileImages[slide]} ${mobileDimensions?.[slide]?.width ?? 640}w, ${images[slide]} ${dimensions[slide].width}w`}
+								sizes="100svh"
+							/>
+						)}
 						{image}
 					</picture>
 				) : image
@@ -107,6 +120,14 @@ function Hero() {
 	const navigate = useNavigate()
 	const { t } = useTranslation()
 	const isMobile = useIsMobile()
+	preload(HERO_IMAGES[0], {
+		as: 'image',
+		fetchPriority: 'high',
+		...(isMobile ? {
+			imageSrcSet: `${MOBILE_HERO_IMAGES[0]} ${MOBILE_HERO_IMAGE_DIMENSIONS[0].width}w, ${HERO_IMAGES[0]} ${HERO_IMAGE_DIMENSIONS[0].width}w`,
+			imageSizes: '100svh',
+		} : {}),
+	})
 	const changeSlide = (nextSlide: number) => {
 		setSlideState((current) => nextSlide === current.activeSlide
 			? current
@@ -133,8 +154,10 @@ function Hero() {
 			<HeroImageStack
 				activeSlide={activeSlide}
 				transitionId={transitionId}
-				images={MOBILE_HERO_IMAGES}
-				dimensions={MOBILE_HERO_IMAGE_DIMENSIONS}
+				images={HERO_IMAGES}
+				dimensions={HERO_IMAGE_DIMENSIONS}
+				mobileImages={MOBILE_HERO_IMAGES}
+				mobileDimensions={MOBILE_HERO_IMAGE_DIMENSIONS}
 				alt={t('landing.heroAlt')}
 				imageClassName="absolute inset-0 h-full w-full object-cover"
 				incomingClassName="absolute inset-0 h-full w-full object-cover"

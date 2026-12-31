@@ -5,23 +5,29 @@ import { useTranslation } from "react-i18next";
 import {
   fallbackCourtImage,
   getCourtImages,
-  getPublicCourtsFromApi,
+  getPublicCourts,
   normalizeSportsFacilities,
   formatCourtPrice,
   type PublicCourt,
 } from "./publicCourt";
 
 function CourtImage({ court }: { court: PublicCourt }) {
-  const image = getCourtImages(court)[0];
+  const images = getCourtImages(court);
+  const [imageIndex, setImageIndex] = useState(0);
 
   return (
     <img
-      src={image || fallbackCourtImage}
+      src={images[imageIndex] ?? fallbackCourtImage}
       alt={court.name}
       loading="lazy"
       decoding="async"
       fetchPriority="low"
       onError={(event) => {
+        if (imageIndex < images.length - 1) {
+          setImageIndex((index) => index + 1);
+          return;
+        }
+        event.currentTarget.onerror = null;
         event.currentTarget.src = fallbackCourtImage;
       }}
       className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
@@ -36,7 +42,7 @@ export default function Court() {
 
   const loadCourts = () => {
     setStatus("loading");
-    getPublicCourtsFromApi()
+    getPublicCourts()
       .then((resources) => {
         const normalized = normalizeSportsFacilities(resources);
         setCourts(normalized);
@@ -51,7 +57,7 @@ export default function Court() {
     let active = true;
 
     const sync = () => {
-      getPublicCourtsFromApi()
+      getPublicCourts()
         .then((resources) => {
           if (!active) return;
           const normalized = normalizeSportsFacilities(resources);
@@ -137,7 +143,7 @@ export default function Court() {
                 className="group flex h-full flex-col overflow-hidden rounded-xl border border-[#DCE5D8] bg-white shadow-[0_8px_24px_rgba(47,76,39,0.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_36px_rgba(47,76,39,0.14)] sm:rounded-2xl"
               >
                 <div className="relative aspect-[5/4] overflow-hidden bg-[#E8EDE3] sm:aspect-[16/10]">
-                  <CourtImage court={court} />
+                  <CourtImage key={court.id} court={court} />
                   <span className="absolute left-2 top-2 max-w-[calc(100%-1rem)] truncate rounded-full bg-white/92 px-2 py-1 text-[8px] font-bold uppercase tracking-wide text-[#405315] sm:left-4 sm:top-4 sm:max-w-none sm:px-3 sm:py-1.5 sm:text-[10px]">
                     {t("landing.courtAvailable")}
                   </span>

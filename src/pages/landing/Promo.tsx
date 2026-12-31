@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { X, ZoomIn, ZoomOut } from 'lucide-react'
+import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucide-react'
 import { getPublicSportPromos, type PublicPromo } from '../../services/publicPromoService'
 import { getImageUrl } from '../../utils/imageUrl'
+
+const SLIDE_MS = 650
+// Mulai pelan, cepat di tengah, lalu melambat saat berhenti
+const easeInOutCubic = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2)
 
 function Promo() {
 	const { t } = useTranslation()
@@ -14,6 +18,46 @@ function Promo() {
 
 	const dialogRef = useRef<HTMLDivElement>(null)
 	const closeButtonRef = useRef<HTMLButtonElement>(null)
+	const carouselRef = useRef<HTMLDivElement>(null)
+	const frameRef = useRef(0)
+
+	// Hentikan animasi, misalnya saat pengguna menggeser sendiri
+	const stopSlide = () => {
+		cancelAnimationFrame(frameRef.current)
+		if (carouselRef.current) carouselRef.current.style.scrollSnapType = ''
+	}
+
+	useEffect(() => () => cancelAnimationFrame(frameRef.current), [])
+
+	// Geser satu kartu; di ujung akan kembali ke sisi sebaliknya
+	const slide = (direction: 1 | -1) => {
+		const el = carouselRef.current
+		const card = el?.firstElementChild as HTMLElement | null
+		if (!el || !card) return
+		stopSlide()
+
+		const step = card.offsetWidth + (parseFloat(getComputedStyle(el).columnGap) || 0)
+		const max = el.scrollWidth - el.clientWidth
+		const from = el.scrollLeft
+		let to = Math.min(max, Math.max(0, (Math.round(from / step) + direction) * step))
+		if (direction === 1 && from >= max - 2) to = 0
+		if (direction === -1 && from <= 2) to = max
+
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			el.scrollLeft = to
+			return
+		}
+
+		el.style.scrollSnapType = 'none' // snap dimatikan sementara agar tidak patah-patah
+		const startTime = performance.now()
+		const animate = (now: number) => {
+			const progress = Math.min(1, Math.max(0, (now - startTime) / SLIDE_MS))
+			el.scrollLeft = from + (to - from) * easeInOutCubic(progress)
+			if (progress < 1) frameRef.current = requestAnimationFrame(animate)
+			else el.style.scrollSnapType = ''
+		}
+		frameRef.current = requestAnimationFrame(animate)
+	}
 
 	const closePreview = useCallback(() => {
 		setPreviewImage(null)
@@ -86,27 +130,39 @@ function Promo() {
 	if (!isLoading && promos.length === 0) return null
 
 	return (
-		<section className="mx-auto max-w-[1384px] px-4 pt-10 sm:px-6 sm:pt-12">
-			<h2 className="font-['Montserrat',sans-serif] text-base font-bold text-[#265021] min-[360px]:text-lg sm:text-xl">
-				{t('landing.promoTitle')}
-			</h2>
+		<section className="mx-auto max-w-[1248px] px-4 pt-10 sm:px-6 sm:pt-12">
+			<div className="flex items-center justify-between gap-3">
+				<h2 className="font-['Montserrat',sans-serif] text-base font-bold text-[#265021] min-[360px]:text-lg sm:text-xl">
+					{t('landing.promoTitle')}
+				</h2>
+				{promos.length > 3 && (
+					<div className="hidden shrink-0 items-center gap-1 min-[1024px]:flex">
+						<button type="button" onClick={() => slide(-1)} aria-label="Geser promo ke kiri" className="grid size-9 place-items-center rounded-full border border-[#DDE4D8] bg-white text-[#265021] transition-colors hover:bg-[#EAF1E5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#404F14]">
+							<ChevronLeft size={18} />
+						</button>
+						<button type="button" onClick={() => slide(1)} aria-label="Geser promo ke kanan" className="grid size-9 place-items-center rounded-full border border-[#DDE4D8] bg-white text-[#265021] transition-colors hover:bg-[#EAF1E5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#404F14]">
+							<ChevronRight size={18} />
+						</button>
+					</div>
+				)}
+			</div>
 
 			{isLoading ? (
 				<div className="mt-4 flex gap-4 overflow-hidden" aria-hidden="true">
 					{[0, 1, 2].map((item) => (
-						<div key={item} className="h-[174px] w-[min(360px,88vw)] shrink-0 animate-pulse rounded-lg bg-[#E8EDE3] sm:h-[184px]" />
+						<div key={item} className="h-[174px] w-[min(360px,88vw)] shrink-0 animate-pulse rounded-lg bg-[#E8EDE3] sm:h-[184px] min-[1024px]:basis-[calc((100%_-_2rem)_/_3)] min-[1024px]:min-w-0" />
 					))}
 				</div>
 			) : (
-			<div className="-mx-4 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-4 pt-1 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:-mx-6 sm:px-6 min-[1200px]:mx-0 min-[1200px]:grid min-[1200px]:grid-cols-3 min-[1200px]:gap-5 min-[1200px]:overflow-visible min-[1200px]:px-0 min-[1200px]:pb-0">
+			<div ref={carouselRef} onPointerDown={stopSlide} onWheel={stopSlide} className="mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pt-1 pb-4 scrollbar-none">
 				{promos.map((promo) => {
 					const imageUrl = getImageUrl(promo.bannerUrl)
 					return (
 					<article
 						key={promo.id}
-						className="flex w-[min(360px,88vw)] min-w-[300px] shrink-0 snap-start items-center gap-4 rounded-lg border border-[#E5E5E5] bg-white p-3 shadow-[0_2px_8px_rgba(0,0,0,0.04)] sm:gap-5 sm:p-4 min-[1200px]:w-auto min-[1200px]:min-w-0 min-[1200px]:p-4"
+						className="flex w-[min(360px,88vw)] min-w-[300px] shrink-0 snap-start items-center gap-4 rounded-lg border border-[#E5E5E5] bg-white p-3 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md sm:gap-5 sm:p-4 min-[1024px]:basis-[calc((100%_-_2rem)_/_3)] min-[1024px]:min-w-0"
 					>
-						<div className="h-[150px] w-[112px] shrink-0 overflow-hidden rounded-md bg-[#F2F4EF] sm:h-[168px] sm:w-[126px] min-[1200px]:h-[160px] min-[1200px]:w-[120px]">
+						<div className="h-[160px] w-[120px] shrink-0 overflow-hidden rounded-md bg-white sm:h-[168px] sm:w-[126px] min-[1200px]:h-[160px] min-[1200px]:w-[120px]">
 							{imageUrl ? (
 								<button
 									type="button"
@@ -120,7 +176,7 @@ function Promo() {
 									<img
 										src={imageUrl}
 										alt=""
-										className="h-full w-full object-contain"
+										className="h-full w-full object-contain object-center"
 										loading="lazy"
 										decoding="async"
 									/>

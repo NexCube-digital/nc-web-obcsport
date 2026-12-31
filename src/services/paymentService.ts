@@ -186,6 +186,8 @@ export interface MidtransChargeResponse {
 	payment_code?: string
 	store?: string
 	actions?: { name: string; method: string; url: string }[]
+	qr_url?: string
+	qr_string?: string
 }
 
 export interface DirectPaymentInfo {
@@ -202,11 +204,13 @@ export interface DirectPaymentInfo {
 	paymentCode?: string
 	storeName?: string
 	qrUrl?: string
+	qrString?: string
 	deeplinkUrl?: string
 }
 
 export function parseMidtransCharge(raw: MidtransChargeResponse, channel: DirectChannel): DirectPaymentInfo {
 	const action = (name: string) => raw.actions?.find((item) => item.name === name)?.url
+	const qrAction = raw.actions?.find((item) => /qr/i.test(item.name))?.url
 	const va = raw.va_numbers?.[0]
 
 	return {
@@ -222,7 +226,8 @@ export function parseMidtransCharge(raw: MidtransChargeResponse, channel: Direct
 		billKey: raw.bill_key, // Mandiri (echannel)
 		paymentCode: raw.payment_code, // Alfamart / Indomaret
 		storeName: raw.store,
-		qrUrl: action('generate-qr-code'),
+		qrUrl: raw.qr_url ?? qrAction ?? action('generate-qr-code') ?? action('generate-qr-code-v2'),
+		qrString: raw.qr_string,
 		deeplinkUrl: action('deeplink-redirect'),
 	}
 }

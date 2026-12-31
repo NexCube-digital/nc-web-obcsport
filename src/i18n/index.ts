@@ -3,8 +3,6 @@ import { initReactI18next } from 'react-i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import idAuth from './locales/id-auth.json'
 
-const AUTH_PATHS = new Set(['/login', '/register', '/verify-email', '/forgot-password', '/reset-password'])
-const isAuthRoute = AUTH_PATHS.has(window.location.pathname)
 const i18nOptions = {
   supportedLngs: ['id', 'en'],
   fallbackLng: 'id',
@@ -18,9 +16,13 @@ const i18nOptions = {
 }
 
 let englishBundlePromise: Promise<void> | null = null
+let languageChangeQueue: Promise<void> = Promise.resolve()
+let latestLanguageRequest = 0
 
-export async function changeAppLanguage(language: 'id' | 'en') {
-  if (language === 'en' && !i18n.hasResourceBundle('en', 'translation')) {
+function loadEnglishBundle(): Promise<void> {
+  if (i18n.hasResourceBundle('en', 'translation')) return Promise.resolve()
+
+  if (!englishBundlePromise) {
     englishBundlePromise ??= import('./locales/en.json')
       .then(({ default: en }) => {
         i18n.addResourceBundle('en', 'translation', en, true, true)
@@ -29,10 +31,30 @@ export async function changeAppLanguage(language: 'id' | 'en') {
         englishBundlePromise = null
       })
 
-    await englishBundlePromise
   }
 
-  await i18n.changeLanguage(language)
+  return englishBundlePromise
+}
+
+export function changeAppLanguage(language: 'id' | 'en'): Promise<void> {
+  const requestId = ++latestLanguageRequest
+  const applyLanguage = async () => {
+    await i18nReady
+    if (requestId !== latestLanguageRequest) return
+
+    if (language === 'en') await loadEnglishBundle()
+    if (requestId !== latestLanguageRequest) return
+
+    await i18n.changeLanguage(language)
+  }
+
+  languageChangeQueue = languageChangeQueue
+    .then(applyLanguage, applyLanguage)
+    .catch((error: unknown) => {
+      console.error('Gagal mengganti bahasa aplikasi.', error)
+    })
+
+  return languageChangeQueue
 }
 
 i18n
@@ -40,7 +62,7 @@ i18n
   .use(initReactI18next)
 
 async function initializeI18n() {
-  const id = isAuthRoute ? idAuth : (await import('./locales/id.json')).default
+  const id = (await import('./locales/id.json')).default
 
   await i18n.init({
     resources: {
@@ -56,8 +78,7 @@ async function initializeI18n() {
   document.documentElement.lang = i18n.resolvedLanguage ?? i18n.language
 
   if (i18n.resolvedLanguage === 'en' || i18n.language?.startsWith('en')) {
-    const { default: en } = await import('./locales/en.json')
-    i18n.addResourceBundle('en', 'translation', en, true, true)
+    await loadEnglishBundle()
     await i18n.changeLanguage('en')
   }
 }

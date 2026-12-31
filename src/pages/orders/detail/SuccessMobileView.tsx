@@ -17,15 +17,27 @@ type SuccessDisplayData = {
   bookingCode: string
 }
 
+type MembershipSuccessSession = {
+  id: string
+  sessionNumber: number
+  bookingDate: string
+  startTime: string
+  endTime: string
+}
+
 type SuccessMobileViewProps = {
   data: SuccessDisplayData
   total: number
   bookingCount: number
+  isMembership: boolean
+  membershipSessions: MembershipSuccessSession[]
+  membershipSessionsExpanded: boolean
+  onToggleMembershipSessions: () => void
   isReviewPending: boolean
   isPaymentDetailsOpen: boolean
   onWriteReview: () => void
   onTogglePaymentDetails: () => void
-  onDownloadTicket: () => void
+  onOpenHistory: () => void
   onBackHome: () => void
 }
 
@@ -34,11 +46,15 @@ function SuccessMobileView({
   data,
   total,
   bookingCount,
+  isMembership,
+  membershipSessions,
+  membershipSessionsExpanded,
+  onToggleMembershipSessions,
   isReviewPending,
   isPaymentDetailsOpen,
   onWriteReview,
   onTogglePaymentDetails,
-  onDownloadTicket,
+  onOpenHistory,
   onBackHome,
 }: SuccessMobileViewProps) {
   const { t } = useTranslation()
@@ -59,29 +75,46 @@ function SuccessMobileView({
             {t('paymentResult.approved')}
           </span>
           <h1 className={`${FONT_MONTSERRAT} mt-2 text-lg font-bold leading-6 text-[#343133]`}>
-            {t('paymentResult.successTitle')}
+            {t(isMembership ? 'paymentResult.membershipSuccessTitle' : 'paymentResult.successTitle')}
           </h1>
-          {bookingCount > 1 && (
+          {(bookingCount > 1 || isMembership) && (
             <p className="mt-1 font-heading text-[11px] font-bold text-[#265021]">
-              {t('paymentResult.bookingCount', { count: bookingCount })}
+              {isMembership ? t('membership.payment.selectedSessions', { count: bookingCount }) : t('paymentResult.bookingCount', { count: bookingCount })}
             </p>
           )}
           <p className="mt-1.5 font-heading text-[11px] leading-4 text-[#343133]">
-            {t('paymentResult.successDescription')}
+            {t(isMembership ? 'paymentResult.membershipSuccessDescription' : 'paymentResult.successDescription')}
           </p>
         </div>
 
         <div className="mt-3 rounded-xl border border-[#E5E5E5] bg-white p-2.5 text-center">
           <p className="font-heading text-[11px] uppercase leading-4 text-[#343133]">
-            {t('paymentResult.bookingCode')}
+            {t(isMembership ? 'paymentResult.membershipCode' : 'paymentResult.bookingCode')}
           </p>
           <p className={`${FONT_MONTSERRAT} text-[22px] font-bold leading-8 text-[#404F14]`}>
             {data.bookingCode}
           </p>
           <p className="font-heading text-[11px] leading-4 text-[#265021]">
-            {t('paymentResult.showQr')}
+            {isMembership ? t('membership.payment.sessionCount') : t('paymentResult.showQr')}
           </p>
         </div>
+
+        {isMembership && membershipSessions.length > 0 && (
+          <section className="mt-3 rounded-xl border border-[#D4D4D4] bg-white p-3">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-heading text-xs font-bold text-[#343133]">{t('membership.payment.selectedSessions', { count: membershipSessions.length })}</h2>
+              {membershipSessions.length > 2 && <button type="button" onClick={onToggleMembershipSessions} aria-expanded={membershipSessionsExpanded} className="flex shrink-0 items-center gap-1 font-heading text-[11px] font-bold text-[#404F14]">{t(membershipSessionsExpanded ? 'paymentResult.collapse' : 'paymentResult.expand')}<ChevronDown size={14} className={`transition-transform ${membershipSessionsExpanded ? 'rotate-180' : ''}`} /></button>}
+            </div>
+            <div className="mt-2 space-y-1.5">
+              {(membershipSessionsExpanded ? membershipSessions : membershipSessions.slice(0, 2)).map((session) => (
+                <div key={session.id} className="flex items-center justify-between gap-3 rounded-md bg-[#FDFCF7] px-2.5 py-2 text-[10px]">
+                  <span className="min-w-0"><strong className="text-[#404F14]">{t('membership.schedule.session', { number: session.sessionNumber })}</strong><span className="ml-2 text-[#6F6B6E]">{session.bookingDate}</span></span>
+                  <span className="shrink-0 font-bold text-[#343133]">{session.startTime}–{session.endTime}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {isReviewPending && (
           <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-[#D4D4D4] bg-[#FDFCF7] p-4">
@@ -136,33 +169,33 @@ function SuccessMobileView({
               <hr className="my-2 border-[#D4D4D4]" />
               <dl className="space-y-2 font-heading text-xs">
                 <div className="flex items-center justify-between gap-3">
-                  <dt className="shrink-0 text-[#343133]">{t('paymentResult.facility')}</dt>
+                  <dt className="shrink-0 text-[#343133]">{t(isMembership ? 'membership.package' : 'paymentResult.facility')}</dt>
                   <dd className="text-right font-bold text-[#121212]">{data.facility}</dd>
                 </div>
-                <div className="flex items-center justify-between gap-3">
+                {!isMembership && <div className="flex items-center justify-between gap-3">
                   <dt className="shrink-0 text-[#343133]">{t('paymentResult.schedule')}</dt>
                   <dd className="text-right font-bold text-[#121212]">{data.schedule}</dd>
-                </div>
-                <div className="flex items-center justify-between gap-3">
+                </div>}
+                {!isMembership && <div className="flex items-center justify-between gap-3">
                   <dt className="text-[#343133]">{t('paymentResult.duration')}</dt>
                   <dd className="text-right font-bold text-[#121212]">{data.duration}</dd>
-                </div>
+                </div>}
               </dl>
 
               <hr className="my-2.5 border-[#D4D4D4]" />
               <dl className="space-y-2 font-heading text-xs">
                 <div className="flex items-center justify-between gap-3">
-                  <dt className="text-[#343133]">{t('paymentResult.subtotal')}</dt>
+                  <dt className="text-[#343133]">{t(isMembership ? 'membership.package' : 'paymentResult.subtotal')}</dt>
                   <dd className="text-[#343133]">{formatRupiah(data.subtotal)}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-3">
                   <dt className="text-[#343133]">{t('paymentResult.serviceFee')}</dt>
                   <dd className="text-[#343133]">{formatRupiah(data.serviceFee)}</dd>
                 </div>
-                <div className="flex items-center justify-between gap-3">
+                {!isMembership && <div className="flex items-center justify-between gap-3">
                   <dt className="font-bold text-[#265021]">{data.promoLabel}</dt>
                   <dd className="shrink-0 font-bold text-[#265021]">- {formatRupiah(data.promo)}</dd>
-                </div>
+                </div>}
               </dl>
             </>
           )}
@@ -179,10 +212,10 @@ function SuccessMobileView({
         <div className="shrink-0 space-y-2 border-t border-[#E5E5E5] bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
           <button
             type="button"
-            onClick={onDownloadTicket}
+            onClick={onOpenHistory}
             className="h-10 w-full cursor-pointer rounded-xl bg-[#CDF178] font-heading text-xs font-bold text-[#404F14] transition-colors active:bg-[#9AAD3E]"
           >
-            {t('paymentResult.downloadTicket')}
+            {t('common.transactionHistory')}
           </button>
           <button
             type="button"

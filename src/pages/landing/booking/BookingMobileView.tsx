@@ -124,12 +124,12 @@ export default function BookingMobileView({
                     <div className="mt-3 grid grid-cols-2 gap-2">
                       {slots.map((slot: AvailabilitySlot) => {
                         const past = isPastSlot(selectedDate, slot.startTime, currentTime)
-                        const status = past
-                          ? t('bookingPage.past')
-                          : slot.status === 'available'
-                            ? t('bookingPage.available')
-                            : slot.status === 'booked'
-                              ? t('bookingPage.occupied')
+                        const status = slot.status === 'booked'
+                          ? t('bookingPage.occupied')
+                          : past
+                            ? t('bookingPage.past')
+                            : slot.status === 'available'
+                              ? t('bookingPage.available')
                               : slot.status === 'locked'
                                 ? t('bookingPage.processing')
                                 : slot.status === 'maintenance'

@@ -129,6 +129,7 @@ function MobileBookingSheet({
               {selectedDate ? (
                 <TimeSlotPicker
                   variant="mobile"
+                  selectedDate={selectedDate}
                   isDateBooked={isDateBooked}
                   bookedSlotsToday={bookedSlotsToday}
                   blockedSlotStatuses={blockedSlotStatuses}

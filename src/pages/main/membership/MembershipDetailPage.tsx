@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { CalendarDays, CreditCard, Layers3 } from 'lucide-react'
+import { CalendarDays, CreditCard, Download, Layers3 } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router-dom'
 import NavbarDashboard from '../../../components/layout/Navbar'
 import MobileHeader from '../../../components/layout/MobileHeader'
@@ -13,6 +13,7 @@ import { useAuth } from '../../../hooks/useAuth'
 import { queryKeys } from '../../../utils/queryKeys'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
+import downloadQrImage from '../../../utils/downloadQrImage'
 
 const minutesToTime = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
@@ -121,7 +122,12 @@ export default function MembershipDetailPage() {
                         {directPayment?.vaNumber && <p className="text-xs text-[#6F6B6E]">VA {directPayment.bankName ?? ''}: <strong className="text-[#343133]">{directPayment.vaNumber}</strong></p>}
                         {directPayment?.paymentCode && <p className="text-xs text-[#6F6B6E]">{t('membershipDetail.paymentCode')} <strong className="text-[#343133]">{directPayment.paymentCode}</strong></p>}
                         {directPayment?.billKey && <p className="text-xs text-[#6F6B6E]">{t('membershipDetail.billKey')} <strong className="text-[#343133]">{directPayment.billKey}</strong></p>}
-                        {directPayment?.qrUrl && <img src={directPayment.qrUrl} alt={t('membershipDetail.qrPayment')} className="mx-auto max-h-40 object-contain" />}
+                        {directPayment?.qrUrl && (
+                          <>
+                            <img src={directPayment.qrUrl} alt={t('membershipDetail.qrPayment')} className="mx-auto max-h-40 object-contain" />
+                            {directPayment.channel === 'qris' && <button type="button" onClick={() => void downloadQrImage({ qrUrl: directPayment.qrUrl, qrString: directPayment.qrString }, 'kode-pembayaran-qris.png')} className="mx-auto inline-flex h-9 items-center gap-2 rounded-lg border border-[#D4D4D4] px-3 font-heading text-xs font-bold text-[#404F14] transition-colors hover:bg-[#F5FAF3]"><Download size={15} />{t('payment.instructions.downloadQr')}</button>}
+                          </>
+                        )}
                         {(payment.redirectUrl || directPayment?.deeplinkUrl) && (
                           <button type="button" onClick={() => window.location.assign(payment.redirectUrl ?? directPayment?.deeplinkUrl ?? '')} className="h-10 w-full rounded-lg bg-[#CDF178] text-xs font-heading font-bold text-[#404F14]">{t('membershipDetail.continuePayment')}</button>
                         )}

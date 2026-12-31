@@ -9,7 +9,9 @@ import noInternetIllustration from "../../assets/errors/NoInternet.svg";
 import notFoundIllustration from "../../assets/errors/NotFound.svg";
 import permissionIllustration from "../../assets/errors/Permission.svg";
 import restrictIllustration from "../../assets/errors/Restrict.svg";
-import systemErrorIllustration from "../../assets/errors/SystemError.svg";
+import systemErrorIllustrationSvg from "../../assets/errors/SystemError.svg?raw";
+
+const systemErrorIllustration = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(systemErrorIllustrationSvg)}`;
 
 /* ---------------------------------------------------------------
  * Base: StatePage (card 544x540)

@@ -194,7 +194,11 @@
     "processing": "Memproses...",
     "tokenMissing": "Token reset kata sandi tidak ditemukan.",
     "passwordRequired": "Kata sandi baru wajib diisi.",
-    "passwordMin": "Kata sandi minimal 6 karakter.",
+    "passwordMin": "Kata sandi minimal 8 karakter.",
+    "passwordMax": "Kata sandi maksimal 128 karakter.",
+    "passwordLowercase": "Kata sandi harus mengandung minimal satu huruf kecil.",
+    "passwordUppercase": "Kata sandi harus mengandung minimal satu huruf besar.",
+    "passwordNumber": "Kata sandi harus mengandung minimal satu angka.",
     "passwordMismatch": "Kata sandi tidak cocok.",
     "success": "Kata sandi berhasil diperbarui. Silakan login kembali.",
     "failed": "Gagal mengatur ulang kata sandi."

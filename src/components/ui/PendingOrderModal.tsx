@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Check, ChevronDown, Copy, House } from 'lucide-react'
+import { Check, ChevronDown, Copy, Download, House } from 'lucide-react'
 import type { DirectPaymentInfo } from '../../services/paymentService'
 import { useTranslation } from 'react-i18next'
 import usePublicSiteContact from '../../hooks/usePublicSiteContact'
 import { getWhatsAppHref } from '../../services/siteContactService'
 import { formatRupiah } from '../../utils/formatters'
+import QRCode from 'qrcode'
+import downloadQrImage from '../../utils/downloadQrImage'
 
 export interface PendingBookingItem {
   id: string
@@ -28,6 +30,15 @@ interface PendingOrderModalProps {
 }
 
 const FONT_MONTSERRAT = "font-['Montserrat',sans-serif]"
+
+function formatCountdown(totalSeconds: number) {
+  const safeSeconds = Math.max(0, totalSeconds)
+  const hours = Math.floor(safeSeconds / 3600)
+  const minutes = Math.floor((safeSeconds % 3600) / 60)
+  const seconds = safeSeconds % 60
+  return [hours, minutes, seconds].map((value) => String(value).padStart(2, '0')).join(':')
+}
+
 function PendingOrderModal({
   date,
   time,
@@ -46,6 +57,51 @@ function PendingOrderModal({
   const adminWhatsAppUrl = getWhatsAppHref(contact.whatsapp)
   const [copiedValue, setCopiedValue] = useState<string | null>(null)
   const [isInstructionsOpen, setIsInstructionsOpen] = useState(false)
+  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null)
+  const countdownTransactionKey = transactionId && transactionId !== '-' ? transactionId : (paymentInfo?.orderId || 'unknown')
+  const countdownKey = `pending-payment-deadline:${countdownTransactionKey}`
+  const [remainingSeconds, setRemainingSeconds] = useState(() => {
+    try {
+      const storedValue = window.sessionStorage.getItem(countdownKey)
+      const storedDeadline = Number(storedValue)
+      if (storedValue !== null && Number.isFinite(storedDeadline)) {
+        return Math.max(0, Math.ceil((storedDeadline - Date.now()) / 1000))
+      }
+      const deadline = Date.now() + 2 * 60 * 1000
+      window.sessionStorage.setItem(countdownKey, String(deadline))
+      return 2 * 60
+    } catch {
+      return 2 * 60
+    }
+  })
+
+  useEffect(() => {
+    const updateRemaining = () => {
+      try {
+        const deadline = Number(window.sessionStorage.getItem(countdownKey))
+        if (Number.isFinite(deadline)) {
+          setRemainingSeconds(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)))
+          return
+        }
+      } catch {
+        // Session storage tidak tersedia; gunakan countdown in-memory.
+      }
+      setRemainingSeconds((current) => Math.max(0, current - 1))
+    }
+    updateRemaining()
+    const timer = window.setInterval(updateRemaining, 1000)
+    return () => window.clearInterval(timer)
+  }, [countdownKey])
+
+  useEffect(() => {
+    let active = true
+    setQrDataUrl(null)
+    if (!paymentInfo?.qrString) return
+    void QRCode.toDataURL(paymentInfo.qrString, { width: 320, margin: 2 })
+      .then((dataUrl) => { if (active) setQrDataUrl(dataUrl) })
+      .catch(() => undefined)
+    return () => { active = false }
+  }, [paymentInfo?.qrString])
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow
@@ -130,14 +186,28 @@ function PendingOrderModal({
 
         <hr className="my-3 shrink-0 border-[#D4D4D4]" />
 
-        <main className={`min-h-0 flex-1 overscroll-contain ${isInstructionsOpen ? 'overflow-y-auto' : 'overflow-hidden'}`}>
+        <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
           <dl className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-x-3 gap-y-1.5 rounded-lg bg-[#FDFCF7] px-3 py-2.5 font-heading text-[11px] sm:gap-y-2 sm:px-4 sm:py-3 sm:text-xs">
             <dt className="text-[#343133]">{t('payment.pending.status')}</dt>
             <dd className="justify-self-end rounded bg-[#FDEBC8] px-2 py-1 text-[9px] font-bold leading-none text-[#D97706]">{t('payment.pending.pendingStatus')}</dd>
             <dt className="text-[#343133]">{t('payment.pending.date')}</dt>
             <dd className="text-right font-bold text-[#121212]">{date}</dd>
-            <dt className="text-[#343133]">{t('payment.pending.time')}</dt>
-            <dd className="text-right font-bold text-[#121212]">{time}</dd>
+            {paymentInfo?.vaNumber ? (
+              <>
+                <dt className="text-[#343133]">{t('payment.pending.virtualAccount', { bank: paymentInfo.bankName ?? '' })}</dt>
+                <dd className="min-w-0 justify-self-end">
+                  <button type="button" onClick={() => void handleCopy(paymentInfo.vaNumber ?? '')} title={t('paymentResult.copyCode', { label: t('payment.pending.virtualAccount', { bank: paymentInfo.bankName ?? '' }) })} className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-[#E6F0E0] px-2 py-1.5 text-right font-bold text-[#121212]">
+                    <span className="break-all">{paymentInfo.vaNumber}</span>
+                    {copiedValue === paymentInfo.vaNumber ? <Check size={14} className="shrink-0 text-[#404F14]" /> : <Copy size={14} className="shrink-0 text-[#404F14]" />}
+                  </button>
+                </dd>
+              </>
+            ) : (
+              <>
+                <dt className="text-[#343133]">{t('payment.pending.time')}</dt>
+                <dd className="text-right font-bold text-[#121212]">{time}</dd>
+              </>
+            )}
             <dt className="text-[#343133]">{t('payment.pending.method')}</dt>
             <dd className="text-right font-bold text-[#121212]">{paymentMethod}</dd>
             <dt className="text-[#343133]">{t('payment.pending.total')}</dt>
@@ -145,6 +215,9 @@ function PendingOrderModal({
             <dt className="text-[#343133]">{t('payment.pending.transactionId')}</dt>
             <dd className="break-all text-right font-bold text-[#404F14]">{transactionId || paymentInfo?.orderId}</dd>
           </dl>
+          <p className="mt-1.5 text-center text-[10px] font-bold text-[#343133]">
+            {t('payment.pending.payBefore')} <span className="tabular-nums text-[#E02424]">{formatCountdown(remainingSeconds)}</span>
+          </p>
 
           {bookings.length > 0 && (
             <section className="mt-2 rounded-lg border border-[#E5E5E5] bg-white px-3 py-2 sm:mt-3 sm:px-4 sm:py-3">
@@ -160,6 +233,23 @@ function PendingOrderModal({
                   </div>
                 ))}
               </div>
+            </section>
+          )}
+
+          {(paymentInfo?.qrUrl || qrDataUrl) && (
+            <section className="mt-2 rounded-lg border border-[#E5E5E5] bg-white p-3 text-center">
+              <p className="font-heading text-xs font-bold text-[#121212]">QRIS Pembayaran</p>
+              <img src={paymentInfo?.qrUrl || qrDataUrl || ''} alt={t('payment.pending.qrAlt')} className="mx-auto mt-2 max-h-[220px] max-w-full rounded-lg bg-white object-contain" />
+              <p className="mt-2 text-[10px] leading-4 text-[#6F6B6E]">Pindai QR menggunakan aplikasi bank atau dompet digital.</p>
+              {paymentInfo?.channel === 'qris' && (
+                <button
+                  type="button"
+                  onClick={() => void downloadQrImage({ qrUrl: paymentInfo.qrUrl, qrString: paymentInfo.qrString }, 'kode-pembayaran-qris.png')}
+                  className="mx-auto mt-2 inline-flex h-9 items-center gap-2 rounded-lg border border-[#D4D4D4] px-3 font-heading text-xs font-bold text-[#404F14] transition-colors hover:bg-[#F5FAF3]"
+                >
+                  <Download size={15} /> {t('payment.instructions.downloadQr')}
+                </button>
+              )}
             </section>
           )}
 
@@ -194,9 +284,6 @@ function PendingOrderModal({
                   )}
                   {paymentInfo?.paymentCode && (
                     <PaymentCode label={t('payment.pending.storeCode', { store: paymentInfo.storeName ?? '' })} value={paymentInfo.paymentCode} onCopy={handleCopy} copied={copiedValue === paymentInfo.paymentCode} />
-                  )}
-                  {paymentInfo?.qrUrl && (
-                    <img src={paymentInfo.qrUrl} alt={t('payment.pending.qrAlt')} className="mx-auto max-h-[min(16dvh,120px)] max-w-full object-contain sm:max-h-[min(18dvh,150px)]" />
                   )}
                   {!paymentInfo && paymentUrl && (
                     <p className="text-[10px] leading-4 text-[#6F6B6E]">{t('payment.pending.providerHint')}</p>

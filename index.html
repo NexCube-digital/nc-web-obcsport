@@ -52,24 +52,12 @@
     />
     <meta name="twitter:image" content="https://obcsport.com/logo.webp" />
 
-    <link
-      id="mobile-home-hero-preload"
-      rel="preload"
-      href="/src/assets/images/lapang/Lapang F1-mobile.webp"
-      as="image"
-      type="image/webp"
-      fetchpriority="high"
-      media="not all"
-    />
     <script>
       if (location.pathname === '/booking') {
         document.documentElement.classList.add('booking-route')
       }
       if (location.pathname !== '/booking') {
         document.getElementById('montserrat-font-preload').media = 'all'
-      }
-      if (location.pathname === '/' && window.matchMedia('(max-width: 767px)').matches) {
-        document.getElementById('mobile-home-hero-preload').media = '(max-width: 767px)'
       }
     </script>
     <style>

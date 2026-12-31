@@ -39,6 +39,7 @@ class SportApiClient {
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
+        ...(API_BASE_URL.includes('.ngrok-free.app') ? { 'ngrok-skip-browser-warning': 'true' } : {}),
       },
     });
 

@@ -16,9 +16,17 @@ export function usePendingPayment(pendingBookingId: string, pendingBookingIds: s
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [pendingOrderModal, setPendingOrderModal] = useState<PendingOrderModalData | null>(readPendingOrder)
+  const activePendingOrderModal = pendingOrderModal?.bookingId === pendingBookingId
+    ? pendingOrderModal
+    : null
 
   useEffect(() => {
     if (!pendingOrderModal) return
+    if (pendingOrderModal.bookingId !== pendingBookingId) {
+      sessionStorage.removeItem(PENDING_ORDER_STORAGE_KEY)
+      setPendingOrderModal(null)
+      return
+    }
 
     let active = true
     let timeout: number | undefined
@@ -70,10 +78,10 @@ export function usePendingPayment(pendingBookingId: string, pendingBookingIds: s
       active = false
       if (timeout) window.clearTimeout(timeout)
     }
-  }, [navigate, pendingOrderModal])
+  }, [navigate, pendingBookingId, pendingOrderModal])
 
   useEffect(() => {
-    if (!pendingBookingId || pendingOrderModal) return
+    if (!pendingBookingId || activePendingOrderModal) return
 
     let active = true
     const bookingIds = pendingBookingIds.length ? pendingBookingIds : [pendingBookingId]
@@ -138,10 +146,10 @@ export function usePendingPayment(pendingBookingId: string, pendingBookingIds: s
       })
 
     return () => { active = false }
-  }, [navigate, pendingBookingId, pendingBookingIds, pendingOrderModal, t])
+  }, [activePendingOrderModal, navigate, pendingBookingId, pendingBookingIds, t])
 
   return {
-    pendingOrderModal,
+    pendingOrderModal: activePendingOrderModal,
     setPendingOrderModal,
     isPendingBookingLoading: Boolean(pendingBookingId && !pendingOrderModal),
   }

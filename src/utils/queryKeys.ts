@@ -1,6 +1,7 @@
 export const queryKeys = {
 	sportsFacilities: (tenant = 'obc-sport') => ['sports-facilities', tenant] as const,
-	facilityPriceTiers: (resourceId: string) => ['facility-price-tiers', resourceId] as const,
+	facilityPriceTiers: (resourceId: string, sportType?: string) =>
+		['facility-price-tiers', resourceId, sportType ?? null] as const,
 	facilityAvailability: (resourceId: string, date: string, sportType?: string) =>
 		['facility-availability', resourceId, date, sportType ?? null] as const,
 	facilityAvailabilityPrefix: ['facility-availability'] as const,

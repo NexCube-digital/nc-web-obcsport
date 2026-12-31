@@ -30,16 +30,19 @@ export interface SportsFacility {
 
 export interface FacilityPriceTier {
 	id: string
-	dayType: 'weekday' | 'weekend'
+	dayType: 'weekday' | 'weekend' | 'holiday'
 	tierStart: number
 	tierEnd: number
+	sportTypes?: string[] | null
 	pricePerHour: number
 	pricePerHourFormatted: string
 	priority: number
 }
 
-export async function getFacilityPriceTiers(resourceId: string) {
-	const response = await api.get<ApiSuccess<FacilityPriceTier[]>>(`/sports/resources/${resourceId}/pricing`)
+export async function getFacilityPriceTiers(resourceId: string, sportType?: string) {
+	const response = await api.get<ApiSuccess<FacilityPriceTier[]>>(`/sports/resources/${resourceId}/pricing`, {
+		params: sportType ? { sportType } : undefined,
+	})
 	return response.data.data
 }
 

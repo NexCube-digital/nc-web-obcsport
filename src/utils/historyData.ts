@@ -15,6 +15,7 @@ export interface Transaction {
   facility: string
   total: string
   status: TransactionStatus
+  sortTimestamp: number
 }
 
 export interface MobileTransaction {
@@ -29,6 +30,7 @@ export interface MobileTransaction {
   totalSessions?: number
   total: string
   status: TransactionStatus
+  sortTimestamp: number
 }
 
 interface FilterOption {
@@ -74,9 +76,11 @@ export const MOBILE_STATUS_BADGE: Record<TransactionStatus, { label: string; cla
   failed: { label: 'failed', className: 'border-[#6F6B6E] text-[#6F6B6E]' },
 }
 
-function toTransactionStatus(status: string): TransactionStatus {
-  if (status === 'fully_paid' || status === 'completed') return 'success'
-  if (status === 'cancelled' || status === 'expired' || status === 'refunded') return 'failed'
+function toTransactionStatus(status: string, paymentStatus?: string | null): TransactionStatus {
+  if (['paid', 'settlement', 'capture', 'fully_paid', 'completed'].includes(paymentStatus ?? '')
+    || ['fully_paid', 'completed', 'rescheduled'].includes(status)) return 'success'
+  if (['cancelled', 'expired', 'refunded', 'failed', 'failure', 'deny'].includes(paymentStatus ?? '')
+    || ['cancelled', 'expired', 'refunded'].includes(status)) return 'failed'
   return 'pending'
 }
 
@@ -85,7 +89,13 @@ function minutesToTime(minutes: number) {
 }
 
 export function mapBooking(booking: BookingSummary, locale: string): { desktop: Transaction; mobile: MobileTransaction } {
-  const status = toTransactionStatus(booking.status)
+  const status = toTransactionStatus(booking.status, booking.latestPayment?.status)
+  const sortTimestamp = Date.parse(booking.createdAt)
+  const paymentTotal = booking.latestPayment?.totalAmount ?? 0
+  const total = paymentTotal > 0
+    ? paymentTotal
+    : booking.totalPrice
+  const totalFormatted = `Rp ${total.toLocaleString(locale)}`
   const date = new Date(`${booking.bookingDate}T00:00:00`).toLocaleDateString(locale, {
     day: '2-digit',
     month: 'short',
@@ -104,8 +114,9 @@ export function mapBooking(booking: BookingSummary, locale: string): { desktop: 
       paymentMethod: booking.latestPayment?.method ?? null,
       date,
       facility: booking.resource.name,
-      total: booking.totalPriceFormatted,
+      total: totalFormatted,
       status,
+      sortTimestamp,
     },
     mobile: {
       id: booking.id,
@@ -115,15 +126,19 @@ export function mapBooking(booking: BookingSummary, locale: string): { desktop: 
       title: `${booking.resource.name} - ${booking.sportType}`,
       time: `${startTime} - ${endTime}`,
       durationHours,
-      total: booking.totalPriceFormatted,
+      total: totalFormatted,
       status,
+      sortTimestamp,
     },
   }
 }
 
-function membershipStatus(status: MyMembership['status']): TransactionStatus {
-  if (status === 'active') return 'pending'
-  if (status === 'depleted' || status === 'expired') return 'success'
+function membershipStatus(membership: MyMembership): TransactionStatus {
+  const paymentStatus = membership.latestPayment?.status
+  if (['paid', 'settlement', 'capture'].includes(paymentStatus ?? '')) return 'success'
+  if (['cancelled', 'expired', 'refunded', 'failed', 'deny'].includes(paymentStatus ?? '')) return 'failed'
+  if (membership.status === 'active') return 'pending'
+  if (membership.status === 'depleted' || membership.status === 'expired') return 'success'
   return 'failed'
 }
 
@@ -133,8 +148,22 @@ export function mapMembership(membership: MyMembership, locale: string): { deskt
     month: 'short',
     year: 'numeric',
   })
-  const status = membershipStatus(membership.status)
+  const status = membershipStatus(membership)
   const code = `MEM-${membership.id.slice(-8).toUpperCase()}`
+  const paymentTotal = membership.latestPayment?.totalAmount ?? 0
+  const total = paymentTotal > 0
+    ? paymentTotal
+    : membership.package.memberPrice
+  const totalFormatted = `Rp ${total.toLocaleString(locale)}`
+  const sortTimestamp = Date.parse(membership.createdAt)
+  const packageNameParts = [membership.package.name]
+  if (membership.package.dayOption === 'weekday') packageNameParts.push(locale.startsWith('en') ? 'Weekday' : 'Hari Kerja')
+  if (membership.package.dayOption === 'weekend') packageNameParts.push(locale.startsWith('en') ? 'Weekend' : 'Akhir Pekan')
+  if (membership.package.equipmentOption === 'with_equipment') packageNameParts.push(locale.startsWith('en') ? 'With Equipment' : 'Dengan Peralatan')
+  if (membership.package.equipmentOption === 'without_equipment') packageNameParts.push(locale.startsWith('en') ? 'Without Equipment' : 'Tanpa Peralatan')
+  if (membership.package.equipmentOption === 'bundling_mizone') packageNameParts.push('Bundling Mizone')
+  if (membership.package.startTime && membership.package.endTime) packageNameParts.push(`${membership.package.startTime}-${membership.package.endTime}`)
+  const packageDisplayName = packageNameParts.join(' ')
 
   return {
     desktop: {
@@ -143,21 +172,23 @@ export function mapMembership(membership: MyMembership, locale: string): { deskt
       code,
       paymentMethod: 'Midtrans',
       date,
-      facility: membership.package.name,
-      total: `Rp ${membership.package.memberPrice.toLocaleString(locale)}`,
+      facility: packageDisplayName,
+      total: totalFormatted,
       status,
+      sortTimestamp,
     },
     mobile: {
       id: membership.id,
       kind: 'membership',
       paymentMethod: 'Midtrans',
       date,
-      title: membership.package.name,
+      title: packageDisplayName,
       time: '',
       remainingSessions: membership.remainingSessions,
       totalSessions: membership.totalSessions,
-      total: `Rp ${membership.package.memberPrice.toLocaleString(locale)}`,
+      total: totalFormatted,
       status,
+      sortTimestamp,
     },
   }
 }

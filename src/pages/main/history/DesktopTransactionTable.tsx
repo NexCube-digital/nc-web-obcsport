@@ -39,7 +39,13 @@ function DesktopTransactionTable({ transactions, hasFilteredTransactions, onDeta
           </thead>
           <tbody>
             {transactions.map((transaction) => {
-              const badge = STATUS_BADGE[transaction.status]
+              const badge = STATUS_BADGE[transaction.status] ?? STATUS_BADGE.pending
+              const statusLabel = t(`history.status.${badge.label}`, { defaultValue: badge.label }) || badge.label
+              const statusColor = transaction.status === 'success'
+                ? '#10B95B'
+                : transaction.status === 'failed'
+                  ? '#E53E3E'
+                  : '#FFA31A'
               return (
                 <tr key={transaction.id}>
                   <td className="pt-6 text-sm font-heading font-bold text-[#404F14]">{transaction.code}</td>
@@ -47,8 +53,8 @@ function DesktopTransactionTable({ transactions, hasFilteredTransactions, onDeta
                   <td className="pt-6 text-sm font-heading font-bold text-[#343133]">{transaction.facility}</td>
                   <td className="pt-6 text-sm font-heading font-bold text-[#343133]">{transaction.total}</td>
                   <td className="pt-6">
-                    <span className={`inline-block rounded px-2 py-1 text-[10px] font-heading font-bold leading-none ${badge.className}`}>
-                      {t(`history.status.${badge.label}`)}
+                    <span role="status" aria-label={statusLabel} style={{ backgroundColor: statusColor, color: '#FFFFFF' }} className={`inline-flex min-h-5 items-center rounded px-2 py-1 text-[10px] font-heading font-bold leading-none ${badge.className}`}>
+                      {statusLabel}
                     </span>
                   </td>
                   <td className="pt-6 text-center">

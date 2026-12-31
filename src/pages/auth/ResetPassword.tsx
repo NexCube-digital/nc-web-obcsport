@@ -36,8 +36,24 @@ function ResetPassword() {
       toast.error(t('resetPassword.passwordRequired'))
       return false
     }
-    if (password.length < 6) {
+    if (password.length < 8) {
       toast.error(t('resetPassword.passwordMin'))
+      return false
+    }
+    if (password.length > 128) {
+      toast.error(t('resetPassword.passwordMax'))
+      return false
+    }
+    if (!/[a-z]/.test(password)) {
+      toast.error(t('resetPassword.passwordLowercase'))
+      return false
+    }
+    if (!/[A-Z]/.test(password)) {
+      toast.error(t('resetPassword.passwordUppercase'))
+      return false
+    }
+    if (!/\d/.test(password)) {
+      toast.error(t('resetPassword.passwordNumber'))
       return false
     }
     if (password !== confirmPassword) {
@@ -136,6 +152,7 @@ function ResetPassword() {
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     placeholder={t('resetPassword.passwordPlaceholder')}
+                    maxLength={128}
                     autoComplete="new-password"
                     disabled={isLoading}
                     className="h-12 w-full rounded-lg border border-[#D4D4D4] bg-white px-4 pr-12 text-sm text-[#343133] placeholder:text-[#8A8688] focus:border-[#404F14] focus:outline-none"
@@ -162,6 +179,7 @@ function ResetPassword() {
                     value={confirmPassword}
                     onChange={(event) => setConfirmPassword(event.target.value)}
                     placeholder={t('resetPassword.confirmPasswordPlaceholder')}
+                    maxLength={128}
                     autoComplete="new-password"
                     disabled={isLoading}
                     className="h-12 w-full rounded-lg border border-[#D4D4D4] bg-white px-4 pr-12 text-sm text-[#343133] placeholder:text-[#8A8688] focus:border-[#404F14] focus:outline-none"

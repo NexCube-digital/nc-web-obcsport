@@ -84,8 +84,8 @@ export function useBookingSchedule({
   const calendarTo = toDateKey(viewYear, viewMonth, new Date(viewYear, viewMonth + 1, 0).getDate())
 
   const priceTiersQuery = useQuery({
-    queryKey: queryKeys.facilityPriceTiers(resourceId ?? ''),
-    queryFn: () => getFacilityPriceTiers(resourceId!),
+    queryKey: queryKeys.facilityPriceTiers(resourceId ?? '', sportType),
+    queryFn: () => getFacilityPriceTiers(resourceId!, sportType),
     enabled: Boolean(resourceId),
     staleTime: 5 * 60_000,
     gcTime: 10 * 60_000,
@@ -135,17 +135,29 @@ export function useBookingSchedule({
   const isAvailabilityLoading = availabilityQuery.isFetching
   const isPriceLoading = pricePreviewQuery.isFetching
   const isApiPriceLoading = Boolean(resourceId) && priceTiersQuery.isFetching
-  const apiPriceTiers = (priceTiersQuery.data ?? [])
+  const formatTierTime = (minutes: number) =>
+    `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
+  const rawPriceTiers = priceTiersQuery.data ?? []
+  const weekdayTiers = rawPriceTiers
     .filter((tier) => tier.dayType === 'weekday')
-    .map((tier) => {
-      const formatTime = (minutes: number) =>
-        `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
-      return {
-        id: tier.id,
-        range: `${formatTime(tier.tierStart)}-${formatTime(tier.tierEnd)}`,
-        price: `${Math.round(tier.pricePerHour / 1000)}k/${isSoccer ? '2 jam' : 'jam'}`,
-      }
-    })
+    .sort((a, b) => a.tierStart - b.tierStart)
+  const weekendTiers = rawPriceTiers
+    .filter((tier) => tier.dayType === 'weekend')
+    .sort((a, b) => a.tierStart - b.tierStart)
+  const signature = (tiers: typeof weekdayTiers) =>
+    tiers.map((tier) => `${tier.tierStart}-${tier.tierEnd}:${tier.pricePerHour}`).join('|')
+  const hasDistinctWeekendTiers = weekendTiers.length > 0 && signature(weekdayTiers) !== signature(weekendTiers)
+  const toDisplayTier = (tier: (typeof rawPriceTiers)[number], prefix?: string) => ({
+    id: tier.id,
+    range: `${prefix ? `${prefix} ` : ''}${formatTierTime(tier.tierStart)}-${formatTierTime(tier.tierEnd)}`,
+    price: `${Math.round(tier.pricePerHour / 1000)}k/${isSoccer ? '2 jam' : 'jam'}`,
+  })
+  const apiPriceTiers = hasDistinctWeekendTiers
+    ? [
+        ...weekdayTiers.map((tier) => toDisplayTier(tier, 'Weekday')),
+        ...weekendTiers.map((tier) => toDisplayTier(tier, 'Weekend')),
+      ]
+    : (weekdayTiers.length ? weekdayTiers : weekendTiers).map((tier) => toDisplayTier(tier))
 
   useEffect(() => {
     if (priceTiersQuery.error) {
