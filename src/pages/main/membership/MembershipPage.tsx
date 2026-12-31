@@ -217,9 +217,13 @@ function MembershipOptions() {
     if (membershipPackage.equipmentOption === 'with_equipment') parts.push(i18n.resolvedLanguage?.startsWith('en') ? 'With Equipment' : 'Dengan Peralatan')
     if (membershipPackage.equipmentOption === 'without_equipment') parts.push(i18n.resolvedLanguage?.startsWith('en') ? 'Without Equipment' : 'Tanpa Peralatan')
     if (membershipPackage.equipmentOption === 'bundling_mizone') parts.push(i18n.resolvedLanguage?.startsWith('en') ? 'Mizone Bundle' : 'Bundling Mizone')
-    if (membershipPackage.startTime && membershipPackage.endTime) parts.push(`${membershipPackage.startTime}-${membershipPackage.endTime}`)
     return parts.join(' ')
   }
+
+  const getPackageTime = (membershipPackage: MembershipPackage) =>
+    membershipPackage.startTime && membershipPackage.endTime
+      ? `${membershipPackage.startTime}–${membershipPackage.endTime}`
+      : null
 
   const selectPackage = (membershipPackage: MembershipPackage) => {
     setSelectedPackageId(membershipPackage.id)
@@ -314,6 +318,12 @@ function MembershipOptions() {
                   >
                     <p className="font-heading text-sm font-bold leading-snug text-[#121212]">{getPackageName(membershipPackage)}</p>
                     <p className="mt-1 text-[11px] text-[#6F6B6E]">{SPORT_LABELS[membershipPackage.sportType] ?? membershipPackage.sportType}</p>
+                    {getPackageTime(membershipPackage) && (
+                      <span className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-[#F0F3EC] px-2 py-1 text-[11px] font-semibold text-[#404F14]">
+                        <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
+                        {t('membership.packageTime')}: {getPackageTime(membershipPackage)}
+                      </span>
+                    )}
                     <p className="mt-3 font-heading text-base font-bold text-[#404F14]">{membershipPackage.memberPriceFormatted}</p>
                     <p className="mt-1 text-[10px] text-[#6F6B6E]">{t('membership.packageDuration', { sessions: membershipPackage.totalSessions, days: membershipPackage.validityDays })}</p>
                   </button>
@@ -330,6 +340,12 @@ function MembershipOptions() {
                 <button type="button" onClick={() => selectPackage(selectedPackage)} className="text-left">
                   <p className="text-[11px] font-bold uppercase text-[#657A2C]">{t('membership.selectedPackage')}</p>
                   <p className="mt-1 font-heading text-lg font-bold text-[#121212]">{getPackageName(selectedPackage)}</p>
+                  {getPackageTime(selectedPackage) && (
+                    <span className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-[#F0F3EC] px-2 py-1 text-[11px] font-semibold text-[#404F14]">
+                      <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
+                      {t('membership.packageTime')}: {getPackageTime(selectedPackage)}
+                    </span>
+                  )}
                   <span className="mt-2 inline-flex rounded-full border border-[#DDE2D7] bg-[#F7F9F2] px-3 py-1 text-[11px] font-bold text-[#404F14]">
                     {SPORT_LABELS[selectedPackage.sportType] ?? selectedPackage.sportType}
                   </span>

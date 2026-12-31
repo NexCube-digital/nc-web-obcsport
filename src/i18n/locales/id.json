@@ -457,6 +457,7 @@
     "sectionTitleDesktop": "Booking Rutin dengan Slot Lapangan Dijamin Aman",
     "sectionDescription": "Nikmati kemudahan bermain di hari dan jam yang sama setiap minggu dengan potongan harga spesial.",
     "packageDuration": "{{sessions}}x sesi / {{days}} hari",
+    "packageTime": "Waktu",
     "memberBenefitTitle": "Keuntungan Member:",
     "memberBenefitDescription": "Garansi slot jam utama tidak direbut orang lain, serta diskon langsung 20% untuk pembayaran penuh di muka (full payment).",
     "selectSchedule": "Pilih Jadwal {{count}} Sesi",
