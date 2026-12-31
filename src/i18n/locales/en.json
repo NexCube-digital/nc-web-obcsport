@@ -457,6 +457,7 @@
     "sectionTitleDesktop": "Book Regularly with Guaranteed Court Slots",
     "sectionDescription": "Enjoy playing on the same day and time each week with a special discount.",
     "packageDuration": "{{sessions}} sessions / {{days}} days",
+    "packageTime": "Time",
     "memberBenefitTitle": "Member benefits:",
     "memberBenefitDescription": "Your prime-time slot is secured, with an instant 20% discount for full upfront payment.",
     "selectSchedule": "Choose {{count}} Session Dates",
